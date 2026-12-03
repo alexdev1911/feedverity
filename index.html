@@ -145,6 +145,120 @@
             color: #fb923c;
         }
 
+        .breath-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 7px 10px;
+            margin-bottom: 8px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .breath-panel.phase-orange {
+            border-color: rgba(249, 115, 22, 0.5);
+            box-shadow: 0 0 12px rgba(249, 115, 22, 0.18);
+        }
+
+        .breath-panel.phase-red {
+            border-color: rgba(239, 68, 68, 0.75);
+            animation: breathAlertPulse 1s infinite ease-in-out;
+        }
+
+        @keyframes breathAlertPulse {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(239, 68, 68, 0.55);
+                transform: scale(1.008);
+            }
+        }
+
+        .breath-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .breath-status {
+            font-size: 11px;
+            font-weight: 800;
+            color: #cbd5e1;
+            line-height: 1.25;
+            flex: 1;
+        }
+
+        .breath-percent {
+            font-size: 11px;
+            font-weight: 900;
+            color: #e4e4e7;
+            white-space: nowrap;
+        }
+
+        .breath-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breath-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.09);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .breath-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: #64748b;
+            transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .breath-fill.phase-green {
+            background: linear-gradient(90deg, #16a34a, #4ade80);
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+        }
+
+        .breath-fill.phase-orange {
+            background: linear-gradient(90deg, #ea580c, #fb923c);
+            box-shadow: 0 0 10px rgba(251, 146, 60, 0.55);
+        }
+
+        .breath-fill.phase-red {
+            background: linear-gradient(90deg, #dc2626, #f87171);
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.75);
+        }
+
+        .inhaler-btn {
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #7dd3fc;
+            padding: 5px 9px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.08s ease, background 0.2s ease;
+        }
+
+        .inhaler-btn:active {
+            transform: scale(0.95);
+        }
+
+        .inhaler-btn.urgent {
+            background: rgba(239, 68, 68, 0.22);
+            border-color: #f87171;
+            color: #fecaca;
+        }
+
         .quick-toggles {
             display: flex;
             align-items: center;
@@ -233,6 +347,28 @@
             z-index: 10;
         }
 
+        .vomit-banner {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            right: 12px;
+            background: rgba(101, 163, 13, 0.92);
+            border: 1px solid #bef264;
+            color: #ecfccb;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+            display: none;
+            z-index: 14;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        .vomit-banner.visible {
+            display: block;
+        }
+
         .toast-banner {
             position: absolute;
             top: 46px;
@@ -248,7 +384,8 @@
             opacity: 0;
             pointer-events: none;
             transition: all 0.25s ease;
-            white-space: nowrap;
+            max-width: 92%;
+            text-align: center;
             z-index: 15;
         }
 
@@ -452,6 +589,11 @@
             cursor: pointer;
         }
 
+        .nickname-submit:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
         .leader-toolbar {
             display: flex;
             align-items: center;
@@ -508,6 +650,11 @@
             box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
         }
 
+        .main-cta.vomit {
+            background: linear-gradient(135deg, #4d7c0f, #65a30d);
+            box-shadow: 0 6px 20px rgba(101, 163, 13, 0.3);
+        }
+
         .main-cta:active {
             transform: scale(0.96);
         }
@@ -549,7 +696,7 @@
 
         <div class="stats-row">
             <div class="stat-card">
-                <div class="stat-label">ВЕС (Цель: 1 000 000 кг)</div>
+                <div class="stat-label" id="goalLabel">ВЕС (Цель: 1 000 000 кг)</div>
                 <div class="stat-value" id="weightDisplay">0 кг</div>
                 <div class="goal-progress-wrap">
                     <div class="goal-progress-track">
@@ -572,6 +719,19 @@
             <span>Подбородков: <strong id="chinsDisplay">0</strong></span>
         </div>
 
+        <div class="breath-panel" id="breathPanel">
+            <div class="breath-top">
+                <span class="breath-status" id="breathStatusText">Дыхание спокойное</span>
+                <span class="breath-percent" id="breathPercentText">0%</span>
+            </div>
+            <div class="breath-row">
+                <div class="breath-track">
+                    <div class="breath-fill" id="breathFill"></div>
+                </div>
+                <button class="inhaler-btn" id="inhalerBtn">💨 Ингалятор ($500)</button>
+            </div>
+        </div>
+
         <div class="quick-toggles">
             <button class="toggle-btn active" id="soundBtn">🔊 Звук: ВКЛ</button>
             <button class="toggle-btn" id="autoBtn">⚡ Авто <span class="switch-pill"></span></button>
@@ -581,6 +741,7 @@
     <div class="stage">
         <div class="mode-badge" id="modeBadge">🏠 Режим: Хата</div>
         <div class="toast-banner" id="toastBanner">Новая тонна! +1 подбородок!</div>
+        <div class="vomit-banner" id="vomitBanner">🤢 Верити вырвал, он не сможет есть 10 минут, подождите, чтобы снова его кормить</div>
         <canvas id="gameCanvas"></canvas>
 
         <div class="modal-overlay" id="modalOverlay">
@@ -619,7 +780,12 @@
 </div>
 
 <script>
-    const GOAL_WEIGHT = 1000000;
+    const BASE_GOAL_WEIGHT = 1000000;
+    const PURPLE_WEIGHT_THRESHOLD = 100000000;
+    const VOMIT_WINDOW_MS = 60000;
+    const VOMIT_GAIN_LIMIT = 5000000;
+    const VOMIT_DURATION_MS = 10 * 60 * 1000;
+    const INHALER_COST = 500;
     const FIREBASE_DB_URL = 'https://feed-verity-default-rtdb.europe-west1.firebasedatabase.app/';
     const SYNC_INTERVAL_MS = 5000;
     const PROFILE_KEY = 'verity_qcold_profile_v1';
@@ -631,7 +797,10 @@
         { id: 'pizza', name: 'ПИЦЦА ПЕППЕРОНИ', label: 'СЪЕСТЬ ПИЦЦУ', cost: 60, gain: 220, sprite: 'pizza', desc: 'Двойной сыр и колбаски (+220 кг за $60)' },
         { id: 'chicken', name: 'ВЕДРО КРЫЛЬЕВ', label: 'СЪЕСТЬ КРЫЛЬЯ', cost: 220, gain: 880, sprite: 'chicken', desc: 'Жареная курочка в панировке (+880 кг за $220)' },
         { id: 'donut', name: 'КОРОБКА ПОНЧИКОВ', label: 'СЪЕСТЬ ПОНЧИКИ', cost: 750, gain: 3200, sprite: 'donut', desc: 'Глазурь и чистый сахар (+3 200 кг за $750)' },
-        { id: 'feast', name: 'БАНКЕТ МЭРА', label: 'УСТРОИТЬ БАНКЕТ', cost: 2500, gain: 12000, sprite: 'feast', desc: 'Элитный зажор VeriryCity (+12 000 кг за $2 500)' }
+        { id: 'feast', name: 'БАНКЕТ МЭРА', label: 'УСТРОИТЬ БАНКЕТ', cost: 2500, gain: 12000, sprite: 'feast', desc: 'Элитный зажор VeriryCity (+12 000 кг за $2 500)' },
+        { id: 'cake', name: 'КОРОЛЕВСКИЙ ТОРТ', label: 'СЪЕСТЬ МЕГА-ТОРТ', cost: 100000, gain: 485000, sprite: 'donut', desc: 'Три этажа крема и шоколада (+485 000 кг за $100 000)' },
+        { id: 'truck_food', name: 'ФУРА ШАУРМЫ', label: 'СЪЕСТЬ ФУРУ ШАУРМЫ', cost: 350000, gain: 1700000, sprite: 'pizza', desc: 'Оптовая поставка прямо к дивану (+1 700 000 кг за $350 000)' },
+        { id: 'gold_banquet', name: 'ЗОЛОТОЙ ВАГОН ЕДЫ', label: 'СОЖРАТЬ ВАГОН', cost: 1000000, gain: 4950000, sprite: 'feast', desc: 'Деликатес для самых богатых (+4 950 000 кг за $1 000 000)' }
     ];
 
     const WORKOUTS = [
@@ -666,10 +835,13 @@
         { min: 150000, name: 'Титан 150 тонн' },
         { min: 350000, name: 'Мегалит VeriryCity' },
         { min: 650000, name: 'Планетарный Верити' },
-        { min: 1000000, name: 'ЧЕМПИОН 1 000 ТОНН VeriryCity 👑' }
+        { min: 1000000, name: 'Чемпион 1 000 тонн VeriryCity' },
+        { min: 10000000, name: 'Повелитель 10 000 тонн' },
+        { min: 100000000, name: 'Фиолетовый колосс 100 000 т 🟣' },
+        { min: 1000000000, name: 'ГАЛАКТИЧЕСКИЙ ВЕРИТИ 👑' }
     ];
 
-    let state = {
+    const defaultState = {
         fat: 0,
         money: 0,
         mode: 'food',
@@ -680,15 +852,26 @@
         gymLoc: 'gym_default',
         sound: true,
         auto: false,
-        millionClaimed: false
+        millionClaimed: false,
+        claimedGoals: [],
+        breath: 0,
+        vomitUntil: 0,
+        feedHistory: []
     };
+
+    let state = { ...defaultState };
 
     try {
         const saved = localStorage.getItem('verity_qcold_save_v3');
         if (saved) {
-            state = { ...state, ...JSON.parse(saved), auto: false };
-            if (state.fat < GOAL_WEIGHT) {
-                state.millionClaimed = false;
+            const parsed = JSON.parse(saved);
+            state = { ...defaultState, ...parsed, auto: false };
+            if (!Array.isArray(state.claimedGoals)) state.claimedGoals = [];
+            if (!Array.isArray(state.feedHistory)) state.feedHistory = [];
+            if (typeof state.breath !== 'number' || Number.isNaN(state.breath)) state.breath = 0;
+            if (typeof state.vomitUntil !== 'number' || Number.isNaN(state.vomitUntil)) state.vomitUntil = 0;
+            if (state.millionClaimed && !state.claimedGoals.includes(BASE_GOAL_WEIGHT)) {
+                state.claimedGoals.push(BASE_GOAL_WEIGHT);
             }
         }
     } catch (e) {}
@@ -715,6 +898,18 @@
         return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
     }
 
+    function getCurrentGoal(fat = state.fat) {
+        let goal = BASE_GOAL_WEIGHT;
+        while (fat >= goal) {
+            goal *= 10;
+        }
+        return goal;
+    }
+
+    function isVomiting() {
+        return state.vomitUntil > Date.now();
+    }
+
     function persist() {
         try {
             localStorage.setItem('verity_qcold_save_v3', JSON.stringify(state));
@@ -739,6 +934,7 @@
             id: playerProfile.id,
             name: playerProfile.name,
             fat: state.fat,
+            money: state.money,
             updatedAt: Date.now()
         };
         try {
@@ -768,6 +964,7 @@
                     id: playerProfile.id,
                     name: playerProfile.name,
                     fat: state.fat,
+                    money: state.money,
                     updatedAt: Date.now()
                 })
             });
@@ -814,6 +1011,7 @@
                     id: playerProfile.id,
                     name: playerProfile.name,
                     fat: state.fat,
+                    money: state.money,
                     updatedAt: Date.now()
                 });
             }
@@ -826,6 +1024,23 @@
         }
     }
 
+    async function isNicknameTaken(candidateName) {
+        const target = candidateName.trim().replace(/\s+/g, ' ').toLowerCase();
+        const dbUrl = getNormalizedDbUrl();
+        if (dbUrl) {
+            try {
+                const res = await fetch(`${dbUrl}/leaderboard.json`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const entries = data ? Object.values(data) : [];
+                    return entries.some(e => e && e.name && e.name.trim().replace(/\s+/g, ' ').toLowerCase() === target);
+                }
+            } catch (e) {}
+        }
+        const localEntries = Object.values(getLocalLeaderboardMap());
+        return localEntries.some(e => e && e.name && e.name.trim().replace(/\s+/g, ' ').toLowerCase() === target);
+    }
+
     let audioCtx = null;
     function getAudio() {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -834,8 +1049,9 @@
     }
 
     function getBreathIntensity() {
-        if (state.fat < 150) return 0;
-        return Math.min(1, Math.pow(state.fat / GOAL_WEIGHT, 0.28));
+        const weightFactor = state.fat < 150 ? 0 : Math.min(1, Math.pow(state.fat / BASE_GOAL_WEIGHT, 0.28));
+        const meterFactor = Math.min(1, (state.breath || 0) / 100);
+        return Math.min(1, Math.max(weightFactor * 0.65, meterFactor));
     }
 
     function sfxFly() {
@@ -914,6 +1130,31 @@
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(now + 0.14);
+    }
+
+    function sfxInhaler() {
+        if (!state.sound) return;
+        const ctx = getAudio();
+        const now = ctx.currentTime;
+        const dur = 0.35;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1800;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
     }
 
     let lastBreathTs = 0;
@@ -1005,13 +1246,14 @@
     let sweatDrops = [];
     let steamClouds = [];
     let breathTexts = [];
+    let vomitDrops = [];
 
     function showToast(text) {
         const el = document.getElementById('toastBanner');
         el.textContent = text;
         el.classList.add('visible');
         clearTimeout(el._t);
-        el._t = setTimeout(() => el.classList.remove('visible'), 2200);
+        el._t = setTimeout(() => el.classList.remove('visible'), 2600);
     }
 
     function spawnBreathSteam(breathLvl = getBreathIntensity()) {
@@ -1209,11 +1451,12 @@
     }
 
     function renderVerity() {
+        const sick = isVomiting();
         const breathLvl = getBreathIntensity();
         const heave = state.fat >= 150
             ? Math.sin(breathPhase) * (1.2 + breathLvl * 10) + pantPulse * (3.5 + breathLvl * 9)
             : pantPulse * 3;
-        const shakeAmp = pantPulse * (1.5 + breathLvl * 7.5) + (breathLvl > 0.5 ? (breathLvl - 0.5) * 2.5 : 0);
+        const shakeAmp = pantPulse * (1.5 + breathLvl * 7.5) + (breathLvl > 0.5 ? (breathLvl - 0.5) * 2.5 : 0) + (sick ? 1.8 : 0);
         const cx = canvas.w / 2 + (Math.random() - 0.5) * shakeAmp;
         const cy = canvas.h / 2 + 12 + (Math.random() - 0.5) * shakeAmp;
 
@@ -1222,12 +1465,19 @@
         const ry = Math.min(60 + Math.sqrt(state.fat) * 0.95, canvas.h * 0.33) - Math.sin(squash) * 10 + heave * 0.35;
 
         const redFactor = Math.min(state.fat / 3000, 1);
-        const r = Math.round(255 - redFactor * 35);
-        const g = Math.round(223 * (1 - redFactor * 0.86));
-        const b = Math.round(20 * (1 - redFactor * 0.8));
+        let r = Math.round(255 - redFactor * 35);
+        let g = Math.round(223 * (1 - redFactor * 0.86));
+        let b = Math.round(20 * (1 - redFactor * 0.8));
+
+        if (state.fat >= PURPLE_WEIGHT_THRESHOLD) {
+            const pRatio = Math.min(1, 0.55 + ((state.fat - PURPLE_WEIGHT_THRESHOLD) / 400000000) * 0.45);
+            r = Math.round(r * (1 - pRatio) + 168 * pRatio);
+            g = Math.round(g * (1 - pRatio) + 64 * pRatio);
+            b = Math.round(b * (1 - pRatio) + 214 * pRatio);
+        }
 
         const mainCol = `rgb(${r}, ${g}, ${b})`;
-        const edgeCol = `rgb(${Math.max(r - 45, 90)}, ${Math.max(g - 40, 10)}, ${Math.max(b - 10, 10)})`;
+        const edgeCol = `rgb(${Math.max(r - 45, 70)}, ${Math.max(g - 40, 10)}, ${Math.max(b - 25, 10)})`;
 
         ctx.save();
 
@@ -1244,7 +1494,7 @@
         ctx.closePath();
 
         const grad = ctx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 10, cx, cy, Math.max(rx, ry));
-        grad.addColorStop(0, `rgb(${Math.min(r + 20, 255)}, ${Math.min(g + 25, 255)}, ${Math.min(b + 20, 255)})`);
+        grad.addColorStop(0, `rgb(${Math.min(r + 25, 255)}, ${Math.min(g + 25, 255)}, ${Math.min(b + 25, 255)})`);
         grad.addColorStop(0.75, mainCol);
         grad.addColorStop(1, edgeCol);
 
@@ -1257,7 +1507,9 @@
         if (state.fat > 40) {
             const cScale = Math.min(state.fat / 1500, 1);
             const cRad = 14 + cScale * 24;
-            ctx.fillStyle = `rgba(255, 60, 60, ${0.12 + redFactor * 0.35})`;
+            ctx.fillStyle = sick
+                ? 'rgba(132, 204, 22, 0.35)'
+                : `rgba(255, 60, 60, ${0.12 + redFactor * 0.35})`;
             ctx.beginPath();
             ctx.arc(cx - rx * 0.56, cy + ry * 0.16, cRad, 0, Math.PI * 2);
             ctx.arc(cx + rx * 0.56, cy + ry * 0.16, cRad, 0, Math.PI * 2);
@@ -1270,18 +1522,35 @@
 
         [-1, 1].forEach(dir => {
             const ex = cx + dir * eyeX;
-            ctx.beginPath();
-            ctx.ellipse(ex, eyeY, 14, 14 * (1 - eyeSquish), 0, 0, Math.PI * 2);
-            ctx.fillStyle = redFactor > 0.6 ? '#ffe4e6' : '#ffffff';
-            ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = '#111';
-            ctx.stroke();
+            if (sick) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#111';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+                if (dir === -1) {
+                    ctx.moveTo(ex - 10, eyeY - 7);
+                    ctx.lineTo(ex + 8, eyeY);
+                    ctx.lineTo(ex - 10, eyeY + 7);
+                } else {
+                    ctx.moveTo(ex + 10, eyeY - 7);
+                    ctx.lineTo(ex - 8, eyeY);
+                    ctx.lineTo(ex + 10, eyeY + 7);
+                }
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.ellipse(ex, eyeY, 14, 14 * (1 - eyeSquish), 0, 0, Math.PI * 2);
+                ctx.fillStyle = redFactor > 0.6 ? '#ffe4e6' : '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#111';
+                ctx.stroke();
 
-            ctx.beginPath();
-            ctx.arc(ex + dir * 2, eyeY - 1, 5, 0, Math.PI * 2);
-            ctx.fillStyle = '#111';
-            ctx.fill();
+                ctx.beginPath();
+                ctx.arc(ex + dir * 2, eyeY - 1, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#111';
+                ctx.fill();
+            }
 
             ctx.beginPath();
             ctx.strokeStyle = '#111';
@@ -1290,6 +1559,9 @@
             if (state.mode === 'gym') {
                 ctx.moveTo(ex - 14, eyeY - 22 + dir * 4);
                 ctx.lineTo(ex + 14, eyeY - 22 - dir * 4);
+            } else if (sick) {
+                ctx.moveTo(ex - 14, eyeY - 18 - dir * 4);
+                ctx.lineTo(ex + 14, eyeY - 22 + dir * 4);
             } else {
                 ctx.moveTo(ex - 14, eyeY - 20);
                 ctx.quadraticCurveTo(ex, eyeY - 25, ex + 14, eyeY - 18);
@@ -1301,7 +1573,34 @@
         const smileW = Math.min(rx * 0.5, 110);
         const mouthY = cy + ry * 0.08;
 
-        if (mouthOpen) {
+        if (sick) {
+            ctx.beginPath();
+            ctx.ellipse(cx, mouthY + 10, smileW * 0.38, 13, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#65a30d';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#111';
+            ctx.stroke();
+
+            ctx.fillStyle = '#a3e635';
+            ctx.beginPath();
+            ctx.roundRect(cx - 16, mouthY + 16, 10, 26, 5);
+            ctx.roundRect(cx - 3, mouthY + 18, 12, 34, 6);
+            ctx.roundRect(cx + 11, mouthY + 15, 9, 22, 4);
+            ctx.fill();
+
+            if (Math.random() < 0.25) {
+                vomitDrops.push({
+                    x: cx + (Math.random() - 0.5) * 30,
+                    y: mouthY + 20,
+                    vx: (Math.random() - 0.5) * 2.4,
+                    vy: 2 + Math.random() * 2.5,
+                    r: 3 + Math.random() * 4,
+                    color: Math.random() < 0.5 ? '#a3e635' : '#eab308',
+                    life: 1.0
+                });
+            }
+        } else if (mouthOpen) {
             const gaspH = pantPulse > 0.35 && flyingFoods.length === 0 ? 12 + breathLvl * 10 : 18;
             ctx.beginPath();
             ctx.ellipse(cx, mouthY + 8, smileW * 0.42, gaspH, 0, 0, Math.PI * 2);
@@ -1349,27 +1648,86 @@
         return name;
     }
 
+    function refreshBreathUI() {
+        const val = Math.max(0, Math.min(100, state.breath || 0));
+        const panel = document.getElementById('breathPanel');
+        const fill = document.getElementById('breathFill');
+        const statusEl = document.getElementById('breathStatusText');
+        const pctEl = document.getElementById('breathPercentText');
+        const inhalerBtn = document.getElementById('inhalerBtn');
+
+        panel.classList.remove('phase-orange', 'phase-red');
+        fill.classList.remove('phase-green', 'phase-orange', 'phase-red');
+        inhalerBtn.classList.remove('urgent');
+
+        fill.style.width = `${val.toFixed(1)}%`;
+        pctEl.textContent = `${Math.round(val)}%`;
+
+        if (val >= 85) {
+            panel.classList.add('phase-red');
+            fill.classList.add('phase-red');
+            inhalerBtn.classList.add('urgent');
+            statusEl.textContent = 'КРИТИЧЕСКАЯ ОДЫШКА! Верити задыхается и теряет вес!';
+            statusEl.style.color = '#fca5a5';
+        } else if (val >= 55) {
+            panel.classList.add('phase-orange');
+            fill.classList.add('phase-orange');
+            statusEl.textContent = 'Тяжело дышать! Рекомендуется применение ингалятора';
+            statusEl.style.color = '#fdba74';
+        } else if (val >= 25) {
+            fill.classList.add('phase-green');
+            statusEl.textContent = 'Лёгкая одышка — дыхание учащается';
+            statusEl.style.color = '#86efac';
+        } else {
+            statusEl.textContent = 'Дыхание спокойное';
+            statusEl.style.color = '#cbd5e1';
+        }
+    }
+
+    function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
     function refreshUI() {
+        const currentGoal = getCurrentGoal(state.fat);
+        const goalTons = Math.round(currentGoal / 1000);
+
+        document.getElementById('goalLabel').textContent = `ВЕС (Цель: ${currentGoal.toLocaleString('ru-RU')} кг)`;
         document.getElementById('weightDisplay').textContent = `${state.fat.toLocaleString('ru-RU')} кг`;
         document.getElementById('balanceDisplay').textContent = `$${state.money.toLocaleString('ru-RU')}`;
-        document.getElementById('chinsDisplay').textContent = `${Math.floor(state.fat / 1000)}`;
+        document.getElementById('chinsDisplay').textContent = `${Math.floor(state.fat / 1000).toLocaleString('ru-RU')}`;
         document.getElementById('rankDisplay').textContent = `Титул: ${getRankName()}`;
 
-        const pct = Math.min(100, (state.fat / GOAL_WEIGHT) * 100);
+        const pct = Math.min(100, (state.fat / currentGoal) * 100);
         const tons = Math.floor(state.fat / 1000);
         document.getElementById('goalProgressFill').style.width = `${pct.toFixed(2)}%`;
-        document.getElementById('tonsDisplay').textContent = `${tons.toLocaleString('ru-RU')} / 1 000 т`;
+        document.getElementById('tonsDisplay').textContent = `${tons.toLocaleString('ru-RU')} / ${goalTons.toLocaleString('ru-RU')} т`;
         document.getElementById('goalPercentDisplay').textContent = `${pct >= 10 ? pct.toFixed(1) : pct.toFixed(2)}%`;
+
+        refreshBreathUI();
+
+        const sick = isVomiting();
+        const vomitBanner = document.getElementById('vomitBanner');
+        vomitBanner.classList.toggle('visible', sick);
 
         const modeBadge = document.getElementById('modeBadge');
         const cta = document.getElementById('mainCtaBtn');
+        cta.classList.remove('gym', 'vomit');
 
         if (state.mode === 'food') {
             modeBadge.textContent = playerProfile.name ? `🏠 ${playerProfile.name} | Хата` : '🏠 Режим: Хата';
-            cta.classList.remove('gym');
-            const f = FOODS.find(x => x.id === state.foodId) || FOODS[0];
-            const priceStr = f.cost === 0 ? 'Бесплатно' : `$${f.cost.toLocaleString('ru-RU')}`;
-            cta.textContent = `🍔 ${f.label} (${priceStr} | +${f.gain.toLocaleString('ru-RU')} кг)`;
+            if (sick) {
+                cta.classList.add('vomit');
+                const rem = formatCountdown(state.vomitUntil - Date.now());
+                cta.textContent = `🤢 РВОТА! Кормление доступно через ${rem}`;
+            } else {
+                const f = FOODS.find(x => x.id === state.foodId) || FOODS[0];
+                const priceStr = f.cost === 0 ? 'Бесплатно' : `$${f.cost.toLocaleString('ru-RU')}`;
+                cta.textContent = `🍔 ${f.label} (${priceStr} | +${f.gain.toLocaleString('ru-RU')} кг)`;
+            }
         } else {
             modeBadge.textContent = playerProfile.name ? `🏋 ${playerProfile.name} | Зал` : '🏋 Режим: Качалка';
             cta.classList.add('gym');
@@ -1402,7 +1760,7 @@
 
     async function renderLeaderboardModal() {
         modalTitle.textContent = '🏆 Таблица лидеров';
-        modalSubtitle.textContent = 'Общий рейтинг игроков VeriryCity по текущему весу (в кг).';
+        modalSubtitle.textContent = 'Общий рейтинг игроков VeriryCity по весу (кг) и балансу ($).';
         modalBody.innerHTML = '<div class="list-card"><div class="list-card-desc">Загрузка рейтинга...</div></div>';
 
         const { entries, source } = await fetchLeaderboardEntries();
@@ -1437,6 +1795,10 @@
         entries.forEach((entry, idx) => {
             const isMe = playerProfile.id && entry.id === playerProfile.id;
             const place = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            const fatVal = Math.round(entry.fat || 0);
+            const tonsVal = Math.floor(fatVal / 1000);
+            const moneyVal = Math.round(entry.money || 0);
+
             const card = document.createElement('div');
             card.className = `list-card ${isMe ? 'active' : ''}`;
             card.innerHTML = `
@@ -1444,10 +1806,10 @@
                     <div class="leader-rank">${place}</div>
                     <div>
                         <div class="list-card-title">${escapeHtml(entry.name)}${isMe ? ' (Вы)' : ''}</div>
-                        <div class="list-card-desc">${Math.floor((entry.fat || 0) / 1000).toLocaleString('ru-RU')} т</div>
+                        <div class="list-card-desc">${tonsVal.toLocaleString('ru-RU')} т • <span style="color:#4ade80;font-weight:700;">$${moneyVal.toLocaleString('ru-RU')}</span></div>
                     </div>
                 </div>
-                <div class="list-card-badge">${Math.round(entry.fat || 0).toLocaleString('ru-RU')} кг</div>
+                <div class="list-card-badge">${fatVal.toLocaleString('ru-RU')} кг</div>
             `;
             modalBody.appendChild(card);
         });
@@ -1555,11 +1917,11 @@
             modalSubtitle.textContent = 'Официальный регламент взвешивания у мэрии';
             modalBody.innerHTML = `
                 <div class="lore-box">
-                    <p><strong>Главная цель: 1 000 000 кг (1 000 тонн) за $1 000 000!</strong></p>
-                    <p>Верити узнал, что самый толстый человек в городе <strong>VeriryCity</strong> получает лям долларов на ежегодном взвешивании у мэрии — но планку подняли до невероятных 1 000 тонн.</p>
+                    <p><strong>Главная цель: 1 000 000 кг и дальше без границ!</strong></p>
+                    <p>Верити узнал, что самый толстый человек в городе <strong>VeriryCity</strong> получает огромные призовые на ежегодном взвешивании у мэрии — сначала за 1 000 тонн, а потом за 10 000, 100 000 тонн и выше.</p>
                     <p>Поначалу всё было легко: он просто ел дешёвые бургеры и сидел на продавленном диване в своей хате. Но быстро понял суровую правду — бесплатно еду никто не раздаст, а на одних объедках чемпионом не стать.</p>
                     <p>Деньги придётся зарабатывать тяжёлыми тренировками в местном спортзале, сжигая собственный вес за наличку. Хитрый план Верити прост: <strong>сжечь условные 2 000 кг на тренажёрах, забрать гонорар и закупиться элитным фастфудом, который разнесёт его сразу на 3 500+ кг!</strong></p>
-                    <p>Следи за одышкой: с каждой новой тонной подбородков становится больше, краснеть, потеть и задыхаться Верити начинает заметно сильнее, но заветный миллион всё ближе!</p>
+                    <p>Следи за одышкой и не переедай слишком резко (5 000 000 кг за минуту вызовут рвоту на 10 минут): держи под рукой ингалятор за $500, чтобы Верити не задыхался!</p>
                     <button class="danger-btn" id="wipeSaveBtn">🗑 Сбросить весь прогресс</button>
                 </div>
             `;
@@ -1591,7 +1953,7 @@
         setTimeout(() => nicknameInput.focus(), 80);
     }
 
-    function submitNickname() {
+    async function submitNickname() {
         const raw = nicknameInput.value.trim().replace(/\s+/g, ' ');
         if (!raw) {
             nicknameError.textContent = 'Введи никнейм — пустое поле не подойдёт!';
@@ -1605,7 +1967,21 @@
             nicknameError.textContent = 'Максимум 18 символов.';
             return;
         }
+
         nicknameError.textContent = '';
+        nicknameSubmitBtn.disabled = true;
+        const originalText = nicknameSubmitBtn.textContent;
+        nicknameSubmitBtn.textContent = '⏳ Проверка имени...';
+
+        const taken = await isNicknameTaken(raw);
+        nicknameSubmitBtn.disabled = false;
+        nicknameSubmitBtn.textContent = originalText;
+
+        if (taken) {
+            nicknameError.textContent = 'Имя занято';
+            return;
+        }
+
         saveProfile({ id: generatePlayerId(), name: raw });
         nicknameOverlay.classList.remove('open');
         updateLocalLeaderboard();
@@ -1619,9 +1995,60 @@
         if (e.key === 'Enter') submitNickname();
     });
 
+    document.getElementById('inhalerBtn').addEventListener('click', () => {
+        if (nicknameOverlay.classList.contains('open')) return;
+        if (state.breath <= 0) {
+            showToast('Одышки нет — ингалятор сейчас не нужен!');
+            return;
+        }
+        if (state.money < INHALER_COST) {
+            showToast(`Не хватает денег! Ингалятор стоит $${INHALER_COST}`);
+            return;
+        }
+
+        state.money -= INHALER_COST;
+        sfxInhaler();
+        spawnParticles(canvas.w / 2, canvas.h / 2, ['#7dd3fc', '#e0f2fe', '#38bdf8']);
+
+        if (state.breath >= 85) {
+            state.breath = 82;
+            showToast('💨 Критическая одышка сбита до оранжевой зоны! Используй ещё раз для полного снятия.');
+        } else {
+            state.breath = 0;
+            showToast('💨 Одышка полностью снята!');
+        }
+
+        refreshUI();
+        persist();
+    });
+
+    function checkGoalMilestones() {
+        let g = BASE_GOAL_WEIGHT;
+        let rewardedAny = false;
+        while (state.fat >= g) {
+            if (!state.claimedGoals.includes(g)) {
+                state.claimedGoals.push(g);
+                if (g === BASE_GOAL_WEIGHT) state.millionClaimed = true;
+                state.money += g;
+                rewardedAny = true;
+                showToast(`🏆 Цель ${g.toLocaleString('ru-RU')} кг достигнута! +$${g.toLocaleString('ru-RU')}!`);
+            }
+            g *= 10;
+        }
+        if (rewardedAny) {
+            scheduleLeaderboardSync(true);
+        }
+    }
+
     function handleMainAction() {
         if (nicknameOverlay.classList.contains('open')) return;
         if (state.mode === 'food') {
+            if (isVomiting()) {
+                if (state.auto) setAuto(false);
+                showToast('Верити вырвал! Подождите окончания таймера 🤢');
+                refreshUI();
+                return;
+            }
             const f = FOODS.find(x => x.id === state.foodId) || FOODS[0];
             if (state.money < f.cost) {
                 showToast(`Нужно $${f.cost}! Сгоняй в спортзал 💪`);
@@ -1652,6 +2079,7 @@
             const reward = Math.round(w.reward * getGymMultiplier());
             state.fat -= w.burn;
             state.money += reward;
+            state.breath = Math.min(100, state.breath + 2.2 + getBreathIntensity() * 4.5);
             squash = Math.PI;
             sfxGym();
             sfxPant();
@@ -1683,6 +2111,41 @@
     }
     autoBtn.addEventListener('click', () => setAuto());
 
+    setInterval(() => {
+        let changed = false;
+
+        if (state.breath > 0) {
+            state.breath = Math.max(0, state.breath - 0.35);
+            changed = true;
+        }
+
+        if (state.breath >= 85 && state.fat > 0) {
+            const loss = Math.max(1, Math.round(state.fat * 0.05));
+            state.fat = Math.max(0, state.fat - loss);
+            changed = true;
+            breathTexts.push({
+                text: `-${loss.toLocaleString('ru-RU')} кг`,
+                x: canvas.w / 2 + (Math.random() - 0.5) * 90,
+                y: canvas.h / 2 - 34,
+                vy: -0.95,
+                life: 1.0,
+                scale: 1.15,
+                color: '#f87171'
+            });
+        }
+
+        if (state.vomitUntil > 0 && state.vomitUntil <= Date.now()) {
+            state.vomitUntil = 0;
+            changed = true;
+            showToast('Верити пришёл в себя и снова готов есть!');
+        }
+
+        if (changed || isVomiting()) {
+            refreshUI();
+            if (changed) persist();
+        }
+    }, 1000);
+
     function tick() {
         ctx.clearRect(0, 0, canvas.w, canvas.h);
 
@@ -1694,7 +2157,7 @@
         const breathLvl = getBreathIntensity();
         breathPhase += 0.055 + breathLvl * 0.13;
 
-        if (state.fat >= 200 && Math.random() < (0.005 + breathLvl * 0.045)) {
+        if ((state.fat >= 200 || state.breath >= 25) && Math.random() < (0.005 + breathLvl * 0.045)) {
             sfxPant();
         }
 
@@ -1711,26 +2174,35 @@
             renderFlyingSprite(it);
 
             if (it.progress >= 1) {
+                const nowMs = Date.now();
                 const oldTons = Math.floor(state.fat / 1000);
                 state.fat += it.gain;
                 const newTons = Math.floor(state.fat / 1000);
+
+                state.breath = Math.min(100, state.breath + 1.4 + getBreathIntensity() * 3.8);
+
+                state.feedHistory.push({ ts: nowMs, gain: it.gain });
+                state.feedHistory = state.feedHistory.filter(x => nowMs - x.ts <= VOMIT_WINDOW_MS);
+                const recentGain = state.feedHistory.reduce((sum, x) => sum + x.gain, 0);
+
+                if (recentGain >= VOMIT_GAIN_LIMIT && !isVomiting()) {
+                    state.vomitUntil = nowMs + VOMIT_DURATION_MS;
+                    state.feedHistory = [];
+                    if (state.mode === 'food' && state.auto) setAuto(false);
+                    showToast('Верити вырвал, он не сможет есть 10 минут, подождите, чтобы снова его кормить');
+                    sfxPant(true);
+                }
 
                 squash = Math.PI;
                 sfxEat(it.sprite);
                 spawnParticles(it.tx, it.ty, ['#facc15', '#fb923c', '#ef4444']);
 
-                if (newTons > oldTons) {
-                    showToast(`Новая тонна! +1 подбородок! (Всего: ${newTons})`);
+                if (newTons > oldTons && !isVomiting()) {
+                    showToast(`Новая тонна! +1 подбородок! (Всего: ${newTons.toLocaleString('ru-RU')})`);
                     sfxPant(true);
                 }
 
-                if (state.fat >= GOAL_WEIGHT && !state.millionClaimed) {
-                    state.millionClaimed = true;
-                    state.money += 1000000;
-                    showToast('🏆 ПОБЕДА! 1 000 000 кг (1 000 т)! Мэр VeriryCity выдал $1 000 000!');
-                    scheduleLeaderboardSync(true);
-                }
-
+                checkGoalMilestones();
                 refreshUI();
                 persist();
                 flyingFoods.splice(i, 1);
@@ -1750,6 +2222,25 @@
             ctx.fillStyle = '#38bdf8';
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        for (let i = vomitDrops.length - 1; i >= 0; i--) {
+            const v = vomitDrops[i];
+            v.x += v.vx;
+            v.y += v.vy;
+            v.vy += 0.15;
+            v.life -= 0.028;
+            if (v.life <= 0) {
+                vomitDrops.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = v.life;
+            ctx.fillStyle = v.color;
+            ctx.beginPath();
+            ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
         }
@@ -1788,7 +2279,7 @@
             ctx.lineWidth = 3;
             ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
             ctx.strokeText(bt.text, bt.x, bt.y);
-            ctx.fillStyle = '#fca5a5';
+            ctx.fillStyle = bt.color || '#fca5a5';
             ctx.fillText(bt.text, bt.x, bt.y);
             ctx.restore();
         }
