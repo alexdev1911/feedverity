@@ -1182,9 +1182,14 @@
         { id: 'classic', name: 'Классический', rarity: 'common' },
         { id: 'mint', name: 'Мятный Верити', rarity: 'uncommon' },
         { id: 'lava', name: 'Магма-ядро', rarity: 'rare' },
+        { id: 'aurora', name: 'Северное сияние', rarity: 'rare' },
         { id: 'cyber', name: 'Кибер-неон', rarity: 'epic' },
+        { id: 'parasite', name: 'Цифровой паразит', rarity: 'epic' },
+        { id: 'chibi', name: 'Чиби-Верити', rarity: 'epic' },
         { id: 'gold', name: 'Золотой слиток', rarity: 'legendary' },
-        { id: 'cosmos', name: 'Космический Верити', rarity: 'legendary' }
+        { id: 'cosmos', name: 'Космический Верити', rarity: 'legendary' },
+        { id: 'maid', name: 'Горничная Верити', rarity: 'legendary' },
+        { id: 'ancient', name: 'Древний Верити', rarity: 'legendary' }
     ];
 
     const ACC_CATEGORIES = [
@@ -1192,6 +1197,7 @@
         { id: 'hat', name: 'Головные уборы' },
         { id: 'glasses', name: 'Очки' },
         { id: 'chain', name: 'Шея / Цепи' },
+        { id: 'shoulder', name: 'Плечо / Детали' },
         { id: 'back', name: 'Прочее / За спиной' }
     ];
 
@@ -1200,26 +1206,45 @@
         { id: 'hat_beanie', name: 'Уличная бини', slot: 'hat', rarity: 'uncommon' },
         { id: 'hat_ushanka', name: 'Шапка-ушанка', slot: 'hat', rarity: 'rare' },
         { id: 'hat_crown', name: 'Корона Мэра', slot: 'hat', rarity: 'epic' },
+        { id: 'hat_ears', name: 'Белый ободок с ушками', slot: 'hat', rarity: 'epic' },
+        { id: 'hat_horns', name: 'Демонические рога с лавовыми трещинами', slot: 'hat', rarity: 'epic' },
         { id: 'hat_halo', name: 'Золотой Нимб', slot: 'hat', rarity: 'legendary' },
+        { id: 'hat_katanas', name: 'Клинки призрачного самурая', slot: 'hat', rarity: 'legendary' },
         { id: 'glasses_nerd', name: 'Очки ботаника', slot: 'glasses', rarity: 'common' },
         { id: 'glasses_mlg', name: 'Пиксельные MLG', slot: 'glasses', rarity: 'rare' },
+        { id: 'glasses_hearts', name: 'Очки-сердечки', slot: 'glasses', rarity: 'rare' },
         { id: 'chain_silver', name: 'Серебряная цепь', slot: 'chain', rarity: 'uncommon' },
         { id: 'chain_gold', name: 'Золотая цепь $', slot: 'chain', rarity: 'epic' },
+        { id: 'shoulder_stone', name: 'Патч Stone Island', slot: 'shoulder', rarity: 'epic' },
         { id: 'back_cape', name: 'Плащ Супер-Верити', slot: 'back', rarity: 'rare' },
-        { id: 'back_wings', name: 'Крылья Ангела', slot: 'back', rarity: 'epic' }
+        { id: 'back_wings', name: 'Крылья Ангела', slot: 'back', rarity: 'epic' },
+        { id: 'back_tails', name: 'Лисьи хвосты из призрачного пламени', slot: 'back', rarity: 'legendary' },
+        { id: 'back_tentacles', name: 'Щупальца из тёмного дыма и звёзд', slot: 'back', rarity: 'legendary' }
     ];
 
     const AURAS = [
         {
+            id: 'aura_jackpot',
+            name: 'Гравитация джекпота',
+            price: 500000000,
+            desc: 'Широкое кольцо из блестящих золотых монет, красных рубинов и зелёных изумрудов с золотым шлейфом.'
+        },
+        {
             id: 'aura_cosmos',
             name: 'Космическая аура',
-            price: 10000000000,
+            price: 1000000000,
             desc: 'Сияющий звёздный ореол и вращающиеся планеты вокруг Верити. Идеально сочетается со скином «Космический Верити».'
+        },
+        {
+            id: 'aura_collider',
+            name: 'Котлетный Коллайдер',
+            price: 5000000000,
+            desc: 'Вокруг Верити на бешеной орбите вращаются и парят сочные бургеры 🍔.'
         },
         {
             id: 'aura_stink',
             name: 'Вонючая аура',
-            price: 20000000000,
+            price: 10000000000,
             desc: 'Вокруг Верити кружатся и парят ароматные какашки 💩 — максимальный статус короля свалки.'
         }
     ];
@@ -1299,7 +1324,7 @@
         ownedAccessories: [],
         ownedAuras: [],
         equippedSkin: 'classic',
-        equippedAccessories: { hat: null, glasses: null, chain: null, back: null },
+        equippedAccessories: { hat: null, glasses: null, chain: null, shoulder: null, back: null },
         equippedAura: null
     };
 
@@ -1321,8 +1346,9 @@
             if (!Array.isArray(state.ownedAccessories)) state.ownedAccessories = [];
             if (!Array.isArray(state.ownedAuras)) state.ownedAuras = [];
             if (!state.equippedSkin) state.equippedSkin = 'classic';
-            state.equippedAccessories = { hat: null, glasses: null, chain: null, back: null, ...(parsed.equippedAccessories || {}) };
-            if (typeof state.equippedAura === 'undefined') state.equippedAura = null;
+            state.equippedAccessories = { hat: null, glasses: null, chain: null, shoulder: null, back: null, ...(parsed.equippedAccessories || {}) };
+            if (typeof state.equippedAura === 'undefined' || state.equippedAura === 'aura_mirror') state.equippedAura = null;
+            state.ownedAuras = state.ownedAuras.filter(id => id !== 'aura_mirror');
         }
     } catch (e) {}
 
@@ -1486,10 +1512,10 @@
             if (state.fat === 0 && state.money === 0) {
                 if (remote.equippedSkin) { state.equippedSkin = remote.equippedSkin; updated = true; }
                 if (remote.equippedAccessories) {
-                    state.equippedAccessories = { hat: null, glasses: null, chain: null, back: null, ...remote.equippedAccessories };
+                    state.equippedAccessories = { hat: null, glasses: null, chain: null, shoulder: null, back: null, ...remote.equippedAccessories };
                     updated = true;
                 }
-                if (remote.equippedAura) { state.equippedAura = remote.equippedAura; updated = true; }
+                if (remote.equippedAura && remote.equippedAura !== 'aura_mirror') { state.equippedAura = remote.equippedAura; updated = true; }
             }
             if (updated) {
                 persist();
@@ -2026,6 +2052,7 @@
     }
 
 
+
     let cosAnimTime = 0;
 
     function traceBodyPath(targetCtx, cx, cy, rx, ry) {
@@ -2037,7 +2064,7 @@
         targetCtx.closePath();
     }
 
-    function renderBackAccessory(targetCtx, backId, cx, cy, rx, ry) {
+    function renderBackAccessory(targetCtx, backId, cx, cy, rx, ry, t = 0) {
         if (!backId) return;
         targetCtx.save();
         if (backId === 'back_cape') {
@@ -2068,6 +2095,110 @@
                 targetCtx.quadraticCurveTo(18, 30, 0, 22);
                 targetCtx.closePath();
                 targetCtx.fill();
+                targetCtx.stroke();
+                targetCtx.restore();
+            });
+        } else if (backId === 'back_tails') {
+            const tailDefs = [
+                { baseAng: -2.55, len: 1.48, w: 0.34, phase: 0.0 },
+                { baseAng: -2.12, len: 1.56, w: 0.32, phase: 1.2 },
+                { baseAng: -1.57, len: 1.52, w: 0.32, phase: 2.3 },
+                { baseAng: -1.02, len: 1.56, w: 0.32, phase: 3.4 },
+                { baseAng: -0.59, len: 1.48, w: 0.34, phase: 4.5 }
+            ];
+            const scaleRef = Math.max(rx, ry);
+            tailDefs.forEach((td, idx) => {
+                const sway = Math.sin(t * 1.7 + td.phase) * 0.16;
+                const ang = td.baseAng + sway;
+                const bx = cx + Math.cos(td.baseAng) * rx * 0.45;
+                const by = cy + ry * 0.25 + Math.sin(td.baseAng) * ry * 0.35;
+                const tipX = cx + Math.cos(ang) * (rx * td.len + scaleRef * 0.38);
+                const tipY = cy + ry * 0.1 + Math.sin(ang) * (ry * td.len + scaleRef * 0.35);
+                const nx = -Math.sin(ang);
+                const ny = Math.cos(ang);
+                const width = scaleRef * td.w;
+                const c1x = (bx + tipX) * 0.5 + nx * width * (idx % 2 === 0 ? 0.9 : -0.9);
+                const c1y = (by + tipY) * 0.5 + ny * width * (idx % 2 === 0 ? 0.9 : -0.9);
+
+                const grad = targetCtx.createLinearGradient(bx, by, tipX, tipY);
+                grad.addColorStop(0, '#fde047');
+                grad.addColorStop(0.45, '#38bdf8');
+                grad.addColorStop(0.82, '#a855f7');
+                grad.addColorStop(1, '#e879f9');
+
+                targetCtx.save();
+                targetCtx.shadowColor = idx % 2 === 0 ? 'rgba(56, 189, 248, 0.7)' : 'rgba(168, 85, 247, 0.7)';
+                targetCtx.shadowBlur = 12;
+                targetCtx.fillStyle = grad;
+                targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                targetCtx.lineWidth = 1.6;
+                targetCtx.beginPath();
+                targetCtx.moveTo(bx, by);
+                targetCtx.quadraticCurveTo(c1x + nx * width, c1y + ny * width, tipX, tipY);
+                targetCtx.quadraticCurveTo(c1x - nx * width * 0.75, c1y - ny * width * 0.75, bx, by);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+                targetCtx.restore();
+            });
+        } else if (backId === 'back_tentacles') {
+            const tentDefs = [
+                { side: -1, yOff: -0.22, len: 1.55, curve: -0.65, phase: 0.0 },
+                { side: -1, yOff: 0.12, len: 1.62, curve: 0.45, phase: 1.1 },
+                { side: -1, yOff: 0.44, len: 1.48, curve: 0.85, phase: 2.2 },
+                { side: 1, yOff: -0.22, len: 1.55, curve: -0.65, phase: 0.6 },
+                { side: 1, yOff: 0.12, len: 1.62, curve: 0.45, phase: 1.7 },
+                { side: 1, yOff: 0.44, len: 1.48, curve: 0.85, phase: 2.8 }
+            ];
+            const sc = Math.max(0.5, Math.min(1.2, Math.max(rx, ry) / 90));
+            tentDefs.forEach((td, idx) => {
+                const bx = cx + td.side * rx * 0.45;
+                const by = cy + td.yOff * ry;
+                const wave1 = Math.sin(t * 2.1 + td.phase) * 18 * sc;
+                const wave2 = Math.cos(t * 1.7 + td.phase) * 15 * sc;
+                const tipX = cx + td.side * (rx * td.len + 26 * sc) + wave2 * 0.6;
+                const tipY = by + td.curve * ry * 0.7 + wave1;
+                const cp1x = bx + td.side * rx * 0.55;
+                const cp1y = by - 22 * sc + wave1 * 0.5;
+                const cp2x = tipX - td.side * rx * 0.25;
+                const cp2y = tipY + 24 * sc - wave2 * 0.5;
+                const baseW = 14 * sc;
+
+                targetCtx.save();
+                targetCtx.beginPath();
+                targetCtx.moveTo(bx, by - baseW);
+                targetCtx.bezierCurveTo(cp1x, cp1y - baseW * 0.65, cp2x, cp2y - baseW * 0.35, tipX, tipY);
+                targetCtx.bezierCurveTo(cp2x, cp2y + baseW * 0.35, cp1x, cp1y + baseW * 0.65, bx, by + baseW);
+                targetCtx.closePath();
+
+                const tg = targetCtx.createLinearGradient(bx, by, tipX, tipY);
+                tg.addColorStop(0, '#1e1b4b');
+                tg.addColorStop(0.5, '#581c87');
+                tg.addColorStop(1, '#3b0764');
+
+                targetCtx.shadowColor = 'rgba(139, 92, 246, 0.7)';
+                targetCtx.shadowBlur = 12;
+                targetCtx.fillStyle = tg;
+                targetCtx.fill();
+
+                // Clip stars and cyan cosmic dots inside each tentacle
+                targetCtx.save();
+                targetCtx.clip();
+                targetCtx.shadowBlur = 0;
+                for (let k = 1; k <= 5; k++) {
+                    const frac = k / 5.5;
+                    const sx = bx + (tipX - bx) * frac + Math.sin(idx * 3 + k) * 4 * sc;
+                    const sy = by + (tipY - by) * frac + Math.cos(idx * 2 + k + t) * 4 * sc;
+                    const tw = 0.5 + 0.5 * Math.sin(t * 3 + k + idx);
+                    targetCtx.fillStyle = k % 2 === 0 ? `rgba(255, 255, 255, ${tw})` : `rgba(56, 189, 248, ${tw})`;
+                    targetCtx.beginPath();
+                    targetCtx.arc(sx, sy, (k % 2 === 0 ? 1.8 : 2.3) * sc, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+                targetCtx.restore();
+
+                targetCtx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+                targetCtx.lineWidth = 1.4;
                 targetCtx.stroke();
                 targetCtx.restore();
             });
@@ -2126,9 +2257,140 @@
                 targetCtx.fillText('💩', px, py);
             }
             targetCtx.restore();
+        } else if (auraId === 'aura_collider') {
+            targetCtx.save();
+            const glow = targetCtx.createRadialGradient(cx, cy, rx * 0.65, cx, cy, rx * 1.48);
+            glow.addColorStop(0, 'rgba(245, 158, 11, 0)');
+            glow.addColorStop(0.6, 'rgba(251, 146, 60, 0.2)');
+            glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            targetCtx.fillStyle = glow;
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, rx * 1.48, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            targetCtx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+            targetCtx.lineWidth = 2;
+            targetCtx.beginPath();
+            targetCtx.ellipse(cx, cy, rx * 1.28, ry * 1.14, 0, 0, Math.PI * 2);
+            targetCtx.stroke();
+
+            const sc = Math.max(0.65, Math.min(1.25, Math.max(rx, ry) / 90));
+            targetCtx.font = `${Math.round(22 * sc)}px sans-serif`;
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'middle';
+            for (let i = 0; i < 8; i++) {
+                const ang = t * 1.35 + (i * Math.PI * 2) / 8;
+                const bob = Math.sin(t * 2.5 + i) * 5 * sc;
+                const bx = cx + Math.cos(ang) * (rx * 1.28);
+                const by = cy + Math.sin(ang) * (ry * 1.14) + bob;
+                targetCtx.save();
+                targetCtx.translate(bx, by);
+                targetCtx.rotate(Math.sin(t * 2 + i) * 0.25);
+                targetCtx.fillText('🍔', 0, 0);
+                targetCtx.restore();
+            }
+            targetCtx.restore();
+        } else if (auraId === 'aura_jackpot') {
+            targetCtx.save();
+            const sc = Math.max(0.6, Math.min(1.25, Math.max(rx, ry) / 90));
+            const ringRx = rx * 1.34;
+            const ringRy = ry * 1.18;
+
+            // Subtle golden orbital glow
+            targetCtx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+            targetCtx.lineWidth = 3 * sc;
+            targetCtx.beginPath();
+            targetCtx.ellipse(cx, cy, ringRx, ringRy, 0, 0, Math.PI * 2);
+            targetCtx.stroke();
+
+            const total = 12;
+            for (let i = 0; i < total; i++) {
+                const ang = t * 0.85 + (i * Math.PI * 2) / total;
+                const ix = cx + Math.cos(ang) * ringRx;
+                const iy = cy + Math.sin(ang) * ringRy;
+
+                // Tiny golden trail behind each orbiting treasure
+                for (let tr = 1; tr <= 4; tr++) {
+                    const tAng = ang - tr * 0.085;
+                    const tx = cx + Math.cos(tAng) * ringRx;
+                    const ty = cy + Math.sin(tAng) * ringRy;
+                    targetCtx.fillStyle = `rgba(253, 224, 71, ${0.48 - tr * 0.1})`;
+                    targetCtx.beginPath();
+                    targetCtx.arc(tx, ty, (3.2 - tr * 0.55) * sc, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+
+                targetCtx.save();
+                targetCtx.translate(ix, iy);
+                const kind = i % 3; // 0: coin, 1: ruby, 2: emerald
+                const glint = 0.55 + 0.45 * Math.abs(Math.sin(t * 3.4 + i * 1.3));
+
+                if (kind === 0) {
+                    // Shiny gold coin
+                    targetCtx.shadowColor = 'rgba(250, 204, 21, 0.75)';
+                    targetCtx.shadowBlur = 8;
+                    targetCtx.fillStyle = '#facc15';
+                    targetCtx.strokeStyle = '#fef08a';
+                    targetCtx.lineWidth = 1.6 * sc;
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, 0, 8.5 * sc, 0, Math.PI * 2);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                    targetCtx.fillStyle = '#92400e';
+                    targetCtx.font = `900 ${Math.max(7, Math.round(9 * sc))}px sans-serif`;
+                    targetCtx.textAlign = 'center';
+                    targetCtx.textBaseline = 'middle';
+                    targetCtx.fillText('$', 0, 0.5 * sc);
+                } else if (kind === 1) {
+                    // Faceted red ruby
+                    targetCtx.shadowColor = 'rgba(244, 63, 94, 0.75)';
+                    targetCtx.shadowBlur = 8;
+                    targetCtx.fillStyle = '#e11d48';
+                    targetCtx.strokeStyle = '#fda4af';
+                    targetCtx.lineWidth = 1.4 * sc;
+                    const s = 9.5 * sc;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(0, -s);
+                    targetCtx.lineTo(s * 0.78, 0);
+                    targetCtx.lineTo(0, s);
+                    targetCtx.lineTo(-s * 0.78, 0);
+                    targetCtx.closePath();
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                } else {
+                    // Faceted green emerald
+                    targetCtx.shadowColor = 'rgba(16, 185, 129, 0.75)';
+                    targetCtx.shadowBlur = 8;
+                    targetCtx.fillStyle = '#10b981';
+                    targetCtx.strokeStyle = '#a7f3d0';
+                    targetCtx.lineWidth = 1.4 * sc;
+                    const w = 7.2 * sc;
+                    const h = 9.5 * sc;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(-w * 0.55, -h);
+                    targetCtx.lineTo(w * 0.55, -h);
+                    targetCtx.lineTo(w, -h * 0.45);
+                    targetCtx.lineTo(w, h * 0.45);
+                    targetCtx.lineTo(w * 0.55, h);
+                    targetCtx.lineTo(-w * 0.55, h);
+                    targetCtx.lineTo(-w, h * 0.45);
+                    targetCtx.lineTo(-w, -h * 0.45);
+                    targetCtx.closePath();
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                }
+
+                // Bright sparkle glint
+                targetCtx.shadowBlur = 0;
+                targetCtx.fillStyle = `rgba(255, 255, 255, ${glint})`;
+                targetCtx.beginPath();
+                targetCtx.arc(-2.5 * sc, -3 * sc, 2.2 * sc * glint, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.restore();
+            }
+            targetCtx.restore();
         }
     }
-
     function renderChain(targetCtx, chainId, cx, cy, rx, ry) {
         if (!chainId) return;
         targetCtx.save();
@@ -2155,6 +2417,56 @@
             targetCtx.fillText('$', cx, py + 1);
         }
         targetCtx.restore();
+    }
+
+    function renderShoulderAccessory(targetCtx, shoulderId, cx, cy, rx, ry) {
+        if (!shoulderId) return;
+        if (shoulderId === 'shoulder_stone') {
+            targetCtx.save();
+            const px = cx + rx * 0.74;
+            const py = cy - ry * 0.06;
+            const pw = Math.max(22, rx * 0.34);
+            const ph = Math.max(13, pw * 0.56);
+            targetCtx.translate(px, py);
+            targetCtx.rotate(0.22);
+
+            targetCtx.fillStyle = '#09090b';
+            targetCtx.strokeStyle = '#22c55e';
+            targetCtx.lineWidth = 1.6;
+            targetCtx.beginPath();
+            targetCtx.roundRect(-pw / 2, -ph / 2, pw, ph, 3);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Two small mounting buttons
+            targetCtx.fillStyle = '#d4d4d8';
+            targetCtx.beginPath();
+            targetCtx.arc(-pw * 0.36, 0, 1.5, 0, Math.PI * 2);
+            targetCtx.arc(pw * 0.36, 0, 1.5, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            // Compass ring + 4-point star
+            const cr = ph * 0.34;
+            targetCtx.strokeStyle = '#fde047';
+            targetCtx.lineWidth = 1.2;
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, cr, 0, Math.PI * 2);
+            targetCtx.stroke();
+
+            targetCtx.fillStyle = '#fde047';
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, -cr * 1.15);
+            targetCtx.lineTo(cr * 0.28, -cr * 0.28);
+            targetCtx.lineTo(cr * 1.15, 0);
+            targetCtx.lineTo(cr * 0.28, cr * 0.28);
+            targetCtx.lineTo(0, cr * 1.15);
+            targetCtx.lineTo(-cr * 0.28, cr * 0.28);
+            targetCtx.lineTo(-cr * 1.15, 0);
+            targetCtx.lineTo(-cr * 0.28, -cr * 0.28);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.restore();
+        }
     }
 
     function renderGlasses(targetCtx, glassesId, cx, eyeY, eyeX) {
@@ -2186,14 +2498,40 @@
                 targetCtx.fillStyle = '#09090b';
             });
             targetCtx.fillRect(cx - eyeX + 20, eyeY - 7, (eyeX - 20) * 2, 5);
+        } else if (glassesId === 'glasses_hearts') {
+            const drawHeart = (hx, hy, s) => {
+                targetCtx.beginPath();
+                targetCtx.moveTo(hx, hy + s * 0.55);
+                targetCtx.bezierCurveTo(hx - s * 1.15, hy - s * 0.1, hx - s * 0.85, hy - s * 0.95, hx, hy - s * 0.35);
+                targetCtx.bezierCurveTo(hx + s * 0.85, hy - s * 0.95, hx + s * 1.15, hy - s * 0.1, hx, hy + s * 0.55);
+                targetCtx.closePath();
+            };
+            targetCtx.strokeStyle = '#111827';
+            targetCtx.lineWidth = 3;
+            targetCtx.fillStyle = 'rgba(244, 114, 182, 0.72)';
+            [-1, 1].forEach(dir => {
+                const ex = cx + dir * eyeX;
+                drawHeart(ex, eyeY + 2, 19);
+                targetCtx.fill();
+                targetCtx.stroke();
+                targetCtx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                targetCtx.beginPath();
+                targetCtx.ellipse(ex - 6, eyeY - 5, 3.5, 2, -0.5, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.fillStyle = 'rgba(244, 114, 182, 0.72)';
+            });
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - eyeX + 14, eyeY - 2);
+            targetCtx.quadraticCurveTo(cx, eyeY - 6, cx + eyeX - 14, eyeY - 2);
+            targetCtx.stroke();
         }
         targetCtx.restore();
     }
 
-    function renderHat(targetCtx, hatId, cx, topY, rx) {
+    function renderHat(targetCtx, hatId, cx, topY, rx, t = 0) {
         if (!hatId) return;
         targetCtx.save();
-        const scale = Math.max(0.85, Math.min(1.25, rx / 90));
+        const scale = Math.max(0.82, Math.min(1.25, rx / 90));
         targetCtx.translate(cx, topY);
         targetCtx.scale(scale, scale);
 
@@ -2259,7 +2597,865 @@
             targetCtx.strokeStyle = '#f59e0b';
             targetCtx.lineWidth = 2;
             targetCtx.stroke();
+        } else if (hatId === 'hat_ears') {
+            targetCtx.strokeStyle = '#111827';
+            targetCtx.lineWidth = 3.2;
+            // White headband arc
+            targetCtx.beginPath();
+            targetCtx.arc(0, 18, 42, Math.PI + 0.38, -0.38);
+            targetCtx.lineWidth = 8;
+            targetCtx.strokeStyle = '#111827';
+            targetCtx.stroke();
+            targetCtx.lineWidth = 4.5;
+            targetCtx.strokeStyle = '#ffffff';
+            targetCtx.stroke();
+
+            [-1, 1].forEach(dir => {
+                targetCtx.save();
+                targetCtx.translate(dir * 26, -14);
+                targetCtx.rotate(dir * 0.25);
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.strokeStyle = '#111827';
+                targetCtx.lineWidth = 3;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-13, 8);
+                targetCtx.quadraticCurveTo(-8, -26, 0, -28);
+                targetCtx.quadraticCurveTo(10, -24, 13, 8);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+
+                targetCtx.fillStyle = '#fbcfe8';
+                targetCtx.beginPath();
+                targetCtx.moveTo(-7, 4);
+                targetCtx.quadraticCurveTo(-3, -16, 0, -18);
+                targetCtx.quadraticCurveTo(5, -15, 7, 4);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.restore();
+            });
+        } else if (hatId === 'hat_katanas') {
+            const count = 6;
+            const wavePhase = (t * 2.1) % 1;
+            for (let i = 0; i < count; i++) {
+                const spread = (i - (count - 1) / 2) * 20;
+                const arcY = -28 - Math.cos((i - 2.5) * 0.45) * 18 + Math.sin(t * 2.3 + i * 1.1) * 5;
+                const rot = (i - 2.5) * 0.24 + Math.sin(t * 1.5 + i) * 0.14;
+                const isCrimson = i % 2 === 1;
+                const baseCol = isCrimson ? 'rgba(244, 63, 94, 0.72)' : 'rgba(56, 189, 248, 0.72)';
+                const glowCol = isCrimson ? '#fb7185' : '#67e8f9';
+
+                targetCtx.save();
+                targetCtx.translate(spread, arcY);
+                targetCtx.rotate(rot);
+
+                // Spectral mist aura around blade
+                targetCtx.shadowColor = glowCol;
+                targetCtx.shadowBlur = 12;
+
+                // Katana blade (translucent spirit mist)
+                const bladeGrad = targetCtx.createLinearGradient(0, -34, 0, 12);
+                bladeGrad.addColorStop(0, '#ffffff');
+                bladeGrad.addColorStop(0.35, baseCol);
+                bladeGrad.addColorStop(1, isCrimson ? 'rgba(136, 19, 55, 0.45)' : 'rgba(12, 74, 110, 0.45)');
+                targetCtx.fillStyle = bladeGrad;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-2.2, 8);
+                targetCtx.lineTo(-2.2, -26);
+                targetCtx.quadraticCurveTo(0, -37, 2.8, -28);
+                targetCtx.lineTo(2.4, 8);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // Running energy wave along the blade edge
+                const wy = 8 - ((wavePhase + i * 0.16) % 1) * 40;
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.beginPath();
+                targetCtx.ellipse(0.5, wy, 2.6, 5.5, 0, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                // Tsuba (handguard) & hilt
+                targetCtx.shadowBlur = 0;
+                targetCtx.fillStyle = '#e2e8f0';
+                targetCtx.fillRect(-5.5, 7, 11, 3);
+                targetCtx.fillStyle = isCrimson ? '#4c0519' : '#082f49';
+                targetCtx.fillRect(-2, 10, 4, 11);
+                targetCtx.restore();
+            }
+        } else if (hatId === 'hat_horns') {
+            const lavaPulse = 0.65 + 0.35 * Math.sin(t * 3.0);
+            [-1, 1].forEach(dir => {
+                targetCtx.save();
+                targetCtx.translate(dir * 32, 6);
+                targetCtx.scale(dir, 1);
+
+                // Curved black demonic horn
+                targetCtx.beginPath();
+                targetCtx.moveTo(-10, 8);
+                targetCtx.bezierCurveTo(-4, -14, 18, -32, 26, -46);
+                targetCtx.bezierCurveTo(28, -24, 14, -4, 10, 10);
+                targetCtx.closePath();
+
+                const hg = targetCtx.createLinearGradient(0, 10, 24, -44);
+                hg.addColorStop(0, '#09090b');
+                hg.addColorStop(0.65, '#18181b');
+                hg.addColorStop(1, '#27272a');
+                targetCtx.fillStyle = hg;
+                targetCtx.fill();
+                targetCtx.strokeStyle = '#000000';
+                targetCtx.lineWidth = 2;
+                targetCtx.stroke();
+
+                // Glowing orange-yellow lava cracks inside the horn
+                targetCtx.save();
+                targetCtx.clip();
+                targetCtx.shadowColor = '#f97316';
+                targetCtx.shadowBlur = 8;
+                targetCtx.strokeStyle = `rgba(249, 115, 22, ${lavaPulse})`;
+                targetCtx.lineWidth = 3.2;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-2, 6);
+                targetCtx.lineTo(6, -8);
+                targetCtx.lineTo(14, -18);
+                targetCtx.lineTo(22, -36);
+                targetCtx.moveTo(6, -8);
+                targetCtx.lineTo(12, -4);
+                targetCtx.moveTo(14, -18);
+                targetCtx.lineTo(8, -24);
+                targetCtx.stroke();
+
+                targetCtx.strokeStyle = `rgba(253, 224, 71, ${lavaPulse})`;
+                targetCtx.lineWidth = 1.4;
+                targetCtx.stroke();
+                targetCtx.restore();
+                targetCtx.restore();
+            });
         }
+        targetCtx.restore();
+    }
+
+    function renderVerityCharacter(targetCtx, opts) {
+        const {
+            cx, cy, rx: rawRx, ry: rawRy, fat, mode,
+            skinId = 'classic', auraId = null, eqAcc = {},
+            t = 0, mouthOpen = false, pantPulse = 0, breathLvl = 0, squash = 0,
+            isMini = false
+        } = opts;
+
+        const isChibi = skinId === 'chibi';
+        const rx = isChibi ? rawRx * 0.88 : rawRx;
+        const ry = isChibi ? rawRy * 0.88 : rawRy;
+        const sc = Math.max(0.45, Math.min(1.15, rx / 92));
+
+        if (!isMini) {
+            renderAura(targetCtx, auraId, cx, cy, rx, ry, t);
+        }
+
+        // Built-in Chibi little white angel wings behind back
+        if (isChibi) {
+            [-1, 1].forEach(dir => {
+                targetCtx.save();
+                const flap = Math.sin(t * 4.2) * 0.14;
+                targetCtx.translate(cx + dir * rx * 0.82, cy - ry * 0.05);
+                targetCtx.scale(dir * sc, sc);
+                targetCtx.rotate(flap);
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.strokeStyle = '#cbd5e1';
+                targetCtx.lineWidth = 2.5;
+                targetCtx.beginPath();
+                targetCtx.moveTo(0, 0);
+                targetCtx.quadraticCurveTo(22, -32, 38, -14);
+                targetCtx.quadraticCurveTo(34, 2, 26, 12);
+                targetCtx.quadraticCurveTo(14, 16, 0, 10);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+                targetCtx.restore();
+            });
+        }
+
+        renderBackAccessory(targetCtx, eqAcc.back, cx, cy, rx, ry, t);
+
+        const redFactor = Math.min(fat / 3000, 1);
+        let r = Math.round(255 - redFactor * 35);
+        let g = Math.round(223 * (1 - redFactor * 0.86));
+        let b = Math.round(20 * (1 - redFactor * 0.8));
+
+        if (fat >= 100000000) {
+            const pRatio = Math.min(1, 0.55 + ((fat - 100000000) / 400000000) * 0.45);
+            r = Math.round(r * (1 - pRatio) + 168 * pRatio);
+            g = Math.round(g * (1 - pRatio) + 64 * pRatio);
+            b = Math.round(b * (1 - pRatio) + 214 * pRatio);
+        }
+
+        targetCtx.save();
+
+        if (!isMini) {
+            targetCtx.fillStyle = 'rgba(0,0,0,0.35)';
+            targetCtx.beginPath();
+            targetCtx.ellipse(cx, cy + ry * 0.92, rx * 0.95, 18 * sc, 0, 0, Math.PI * 2);
+            targetCtx.fill();
+        }
+
+        traceBodyPath(targetCtx, cx, cy, rx, ry);
+
+        let edgeCol = `rgb(${Math.max(r - 45, 70)}, ${Math.max(g - 40, 10)}, ${Math.max(b - 25, 10)})`;
+
+        if (skinId === 'mint') {
+            const grad = targetCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 8 * sc, cx, cy, Math.max(rx, ry));
+            grad.addColorStop(0, '#a7f3d0');
+            grad.addColorStop(0.75, '#34d399');
+            grad.addColorStop(1, '#059669');
+            targetCtx.fillStyle = grad;
+            edgeCol = '#059669';
+        } else if (skinId === 'lava') {
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.5);
+            const grad = targetCtx.createRadialGradient(cx, cy + ry * 0.15, 6 * sc, cx, cy, Math.max(rx, ry));
+            grad.addColorStop(0, `rgba(251, 146, 60, ${0.7 + pulse * 0.3})`);
+            grad.addColorStop(0.45, '#7c2d12');
+            grad.addColorStop(1, '#1c1917');
+            targetCtx.fillStyle = grad;
+            edgeCol = '#ea580c';
+        } else if (skinId === 'aurora') {
+            const grad = targetCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.3, 6 * sc, cx, cy, Math.max(rx, ry) * 1.1);
+            grad.addColorStop(0, '#134e4a');
+            grad.addColorStop(0.55, '#1e1b4b');
+            grad.addColorStop(1, '#020617');
+            targetCtx.fillStyle = grad;
+            targetCtx.shadowColor = 'rgba(45, 212, 191, 0.6)';
+            targetCtx.shadowBlur = isMini ? 8 : 16;
+            edgeCol = '#2dd4bf';
+        } else if (skinId === 'cyber') {
+            const shift = (Math.sin(t * 1.4) + 1) * 0.5;
+            const grad = targetCtx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+            grad.addColorStop(0, shift > 0.5 ? '#06b6d4' : '#3b82f6');
+            grad.addColorStop(0.5, '#1e1b4b');
+            grad.addColorStop(1, shift > 0.5 ? '#d946ef' : '#06b6d4');
+            targetCtx.fillStyle = grad;
+            targetCtx.shadowColor = shift > 0.5 ? '#22d3ee' : '#e879f9';
+            targetCtx.shadowBlur = isMini ? 8 : 18;
+            edgeCol = '#67e8f9';
+        } else if (skinId === 'gold') {
+            const grad = targetCtx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+            grad.addColorStop(0, '#92400e');
+            grad.addColorStop(0.28, '#f59e0b');
+            grad.addColorStop(0.5, '#fef9c3');
+            grad.addColorStop(0.72, '#d97706');
+            grad.addColorStop(1, '#78350f');
+            targetCtx.fillStyle = grad;
+            targetCtx.shadowColor = 'rgba(250, 204, 21, 0.55)';
+            targetCtx.shadowBlur = isMini ? 7 : 14;
+            edgeCol = '#fde047';
+        } else if (skinId === 'cosmos') {
+            const grad = targetCtx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.2, 6 * sc, cx, cy, Math.max(rx, ry) * 1.1);
+            grad.addColorStop(0, '#4c1d95');
+            grad.addColorStop(0.5, '#1e1b4b');
+            grad.addColorStop(1, '#030014');
+            targetCtx.fillStyle = grad;
+            targetCtx.shadowColor = 'rgba(139, 92, 246, 0.6)';
+            targetCtx.shadowBlur = isMini ? 8 : 16;
+            edgeCol = '#818cf8';
+        } else if (skinId === 'maid') {
+            const grad = targetCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.28, 8 * sc, cx, cy, Math.max(rx, ry));
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.65, '#fff5f7');
+            grad.addColorStop(1, '#ebd4dc');
+            targetCtx.fillStyle = grad;
+            edgeCol = '#27192c';
+        } else if (skinId === 'parasite') {
+            const grad = targetCtx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+            grad.addColorStop(0, '#ffdf14');
+            grad.addColorStop(0.49, '#eab308');
+            grad.addColorStop(0.51, '#050a08');
+            grad.addColorStop(1, '#030712');
+            targetCtx.fillStyle = grad;
+            targetCtx.shadowColor = 'rgba(34, 197, 94, 0.5)';
+            targetCtx.shadowBlur = isMini ? 6 : 14;
+            edgeCol = '#22c55e';
+        } else if (skinId === 'chibi') {
+            const grad = targetCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 6 * sc, cx, cy, Math.max(rx, ry));
+            grad.addColorStop(0, '#fef9c3');
+            grad.addColorStop(0.75, '#fef08a');
+            grad.addColorStop(1, '#facc15');
+            targetCtx.fillStyle = grad;
+            edgeCol = '#d97706';
+        } else if (skinId === 'ancient') {
+            const grad = targetCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 8 * sc, cx, cy, Math.max(rx, ry));
+            grad.addColorStop(0, '#d97706');
+            grad.addColorStop(0.55, '#92400e');
+            grad.addColorStop(1, '#451a03');
+            targetCtx.fillStyle = grad;
+            targetCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
+            targetCtx.shadowBlur = isMini ? 6 : 14;
+            edgeCol = '#f59e0b';
+        } else {
+            const mainCol = `rgb(${r}, ${g}, ${b})`;
+            const grad = targetCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 8 * sc, cx, cy, Math.max(rx, ry));
+            grad.addColorStop(0, `rgb(${Math.min(r + 25, 255)}, ${Math.min(g + 25, 255)}, ${Math.min(b + 25, 255)})`);
+            grad.addColorStop(0.75, mainCol);
+            grad.addColorStop(1, edgeCol);
+            targetCtx.fillStyle = grad;
+        }
+
+        targetCtx.fill();
+        targetCtx.shadowBlur = 0;
+
+        // Clipped interior skin overlays
+        if (skinId === 'gold') {
+            targetCtx.save();
+            traceBodyPath(targetCtx, cx, cy, rx, ry);
+            targetCtx.clip();
+            const sweep = ((t * 90) % (rx * 4)) - rx * 2;
+            const sheen = targetCtx.createLinearGradient(cx + sweep - 35 * sc, cy - ry, cx + sweep + 35 * sc, cy + ry);
+            sheen.addColorStop(0, 'rgba(255,255,255,0)');
+            sheen.addColorStop(0.5, 'rgba(255,255,255,0.48)');
+            sheen.addColorStop(1, 'rgba(255,255,255,0)');
+            targetCtx.fillStyle = sheen;
+            targetCtx.fillRect(cx - rx * 1.2, cy - ry * 1.2, rx * 2.4, ry * 2.4);
+
+            for (let i = 0; i < 4; i++) {
+                const a = Math.abs(Math.sin(t * 2.2 + i * 1.7));
+                const sx = cx + Math.cos(i * 2.1) * rx * 0.55;
+                const sy = cy + Math.sin(i * 3.1) * ry * 0.45;
+                targetCtx.fillStyle = `rgba(255, 255, 255, ${a * 0.9})`;
+                targetCtx.beginPath();
+                targetCtx.arc(sx, sy, (2.2 + a * 1.8) * sc, 0, Math.PI * 2);
+                targetCtx.fill();
+            }
+            targetCtx.restore();
+        } else if (skinId === 'cosmos') {
+            targetCtx.save();
+            traceBodyPath(targetCtx, cx, cy, rx, ry);
+            targetCtx.clip();
+            const neb = targetCtx.createRadialGradient(cx + Math.sin(t * 0.6) * 18 * sc, cy + ry * 0.25, 4, cx, cy + ry * 0.2, rx * 0.75);
+            neb.addColorStop(0, 'rgba(236, 72, 153, 0.38)');
+            neb.addColorStop(0.5, 'rgba(56, 189, 248, 0.22)');
+            neb.addColorStop(1, 'rgba(0,0,0,0)');
+            targetCtx.fillStyle = neb;
+            targetCtx.fillRect(cx - rx * 1.2, cy - ry * 1.2, rx * 2.4, ry * 2.4);
+
+            [[-0.55, -0.45], [0.48, -0.5], [-0.35, 0.35], [0.45, 0.25], [0.0, 0.52], [-0.62, 0.08], [0.62, -0.05]].forEach(([sx, sy], idx) => {
+                const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + idx));
+                targetCtx.fillStyle = `rgba(255, 255, 255, ${tw})`;
+                targetCtx.beginPath();
+                targetCtx.arc(cx + sx * rx, cy + sy * ry, (1.4 + tw * 1.3) * sc, 0, Math.PI * 2);
+                targetCtx.fill();
+            });
+            targetCtx.restore();
+        } else if (skinId === 'cyber') {
+            targetCtx.save();
+            traceBodyPath(targetCtx, cx, cy, rx, ry);
+            targetCtx.clip();
+            const scanY = cy - ry + ((t * 45) % (ry * 2));
+            const scanGrad = targetCtx.createLinearGradient(0, scanY - 12 * sc, 0, scanY + 12 * sc);
+            scanGrad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+            scanGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.32)');
+            scanGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            targetCtx.fillStyle = scanGrad;
+            targetCtx.fillRect(cx - rx * 1.2, scanY - 12 * sc, rx * 2.4, 24 * sc);
+            targetCtx.restore();
+        } else if (skinId === 'aurora') {
+            targetCtx.save();
+            traceBodyPath(targetCtx, cx, cy, rx, ry);
+            targetCtx.clip();
+            for (let band = 0; band < 2; band++) {
+                const waveY = cy + (band === 0 ? -ry * 0.15 : ry * 0.22);
+                const ag = targetCtx.createLinearGradient(cx - rx, waveY, cx + rx, waveY + 25 * sc);
+                ag.addColorStop(0, 'rgba(45, 212, 191, 0.55)');
+                ag.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)');
+                ag.addColorStop(1, 'rgba(168, 85, 247, 0.5)');
+                targetCtx.fillStyle = ag;
+                targetCtx.beginPath();
+                targetCtx.moveTo(cx - rx * 1.1, waveY + Math.sin(t * 1.6 + band) * 14 * sc);
+                targetCtx.bezierCurveTo(
+                    cx - rx * 0.3, waveY - 26 * sc + Math.cos(t * 1.3 + band) * 12 * sc,
+                    cx + rx * 0.3, waveY + 26 * sc + Math.sin(t * 1.9 + band) * 12 * sc,
+                    cx + rx * 1.1, waveY - Math.cos(t * 1.5 + band) * 14 * sc
+                );
+                targetCtx.lineTo(cx + rx * 1.1, waveY + 34 * sc);
+                targetCtx.lineTo(cx - rx * 1.1, waveY + 34 * sc);
+                targetCtx.closePath();
+                targetCtx.fill();
+            }
+            for (let i = 0; i < 6; i++) {
+                const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + i * 1.3));
+                const sx = cx + Math.sin(i * 2.4 + t * 0.3) * rx * 0.65;
+                const sy = cy + Math.cos(i * 1.9) * ry * 0.55;
+                targetCtx.fillStyle = `rgba(167, 243, 208, ${tw})`;
+                targetCtx.beginPath();
+                targetCtx.arc(sx, sy, (1.6 + tw * 1.5) * sc, 0, Math.PI * 2);
+                targetCtx.fill();
+            }
+            targetCtx.restore();
+        } else if (skinId === 'maid') {
+            targetCtx.save();
+            traceBodyPath(targetCtx, cx, cy, rx, ry);
+            targetCtx.clip();
+
+            // Soft anime cheek & chin shading
+            const shade = targetCtx.createLinearGradient(cx, cy + ry * 0.35, cx, cy + ry);
+            shade.addColorStop(0, 'rgba(244, 114, 182, 0)');
+            shade.addColorStop(1, 'rgba(190, 24, 93, 0.12)');
+            targetCtx.fillStyle = shade;
+            targetCtx.fillRect(cx - rx * 1.1, cy + ry * 0.2, rx * 2.2, ry * 0.9);
+
+            // Soft gothic anime hair bangs inside top contour
+            targetCtx.fillStyle = '#1f1624';
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - rx * 1.05, cy - ry * 0.25);
+            targetCtx.quadraticCurveTo(cx - rx * 0.85, cy - ry * 1.08, cx, cy - ry * 1.08);
+            targetCtx.quadraticCurveTo(cx + rx * 0.85, cy - ry * 1.08, cx + rx * 1.05, cy - ry * 0.25);
+            targetCtx.quadraticCurveTo(cx + rx * 0.72, cy - ry * 0.45, cx + rx * 0.42, cy - ry * 0.55);
+            targetCtx.lineTo(cx + rx * 0.18, cy - ry * 0.72);
+            targetCtx.lineTo(cx, cy - ry * 0.5);
+            targetCtx.lineTo(cx - rx * 0.18, cy - ry * 0.72);
+            targetCtx.lineTo(cx - rx * 0.42, cy - ry * 0.55);
+            targetCtx.quadraticCurveTo(cx - rx * 0.72, cy - ry * 0.45, cx - rx * 1.05, cy - ry * 0.25);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.restore();
+        } else if (skinId === 'parasite') {
+            targetCtx.save();
+            traceBodyPath(targetCtx, cx, cy, rx, ry);
+            targetCtx.clip();
+
+            // Purple-black missing texture checkerboard patches on right half
+            const sq = Math.max(7, 11 * sc);
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col < 4; col++) {
+                    targetCtx.fillStyle = (row + col) % 2 === 0 ? '#c026d3' : '#09090b';
+                    targetCtx.fillRect(cx + rx * 0.35 + col * sq, cy + ry * 0.15 + row * sq, sq, sq);
+                }
+            }
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    targetCtx.fillStyle = (row + col) % 2 === 0 ? '#c026d3' : '#09090b';
+                    targetCtx.fillRect(cx + rx * 0.12 + col * sq * 0.85, cy - ry * 0.78 + row * sq * 0.85, sq * 0.85, sq * 0.85);
+                }
+            }
+
+            // Scrolling green binary code (0/1) on right side
+            targetCtx.font = `900 ${Math.max(8, Math.round(11 * sc))}px monospace`;
+            targetCtx.fillStyle = '#4ade80';
+            const scroll = (t * 22) % (ry * 1.4);
+            ['10110', '01001', '11010', '00101'].forEach((bits, idx) => {
+                const bx = cx + rx * (0.14 + idx * 0.18);
+                const by = cy - ry * 0.7 + ((idx * 26 + scroll) % (ry * 1.45));
+                targetCtx.fillText(bits[idx % bits.length], bx, by);
+                targetCtx.fillText(bits[(idx + 2) % bits.length], bx + 4 * sc, by + 16 * sc);
+            });
+
+            // Glowing neon circuit lines across body
+            targetCtx.strokeStyle = '#22d3ee';
+            targetCtx.lineWidth = 2 * sc;
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - rx * 0.2, cy + ry * 0.45);
+            targetCtx.lineTo(cx + rx * 0.05, cy + ry * 0.45);
+            targetCtx.lineTo(cx + rx * 0.25, cy + ry * 0.15);
+            targetCtx.lineTo(cx + rx * 0.7, cy + ry * 0.15);
+            targetCtx.moveTo(cx - rx * 0.05, cy - ry * 0.55);
+            targetCtx.lineTo(cx + rx * 0.18, cy - ry * 0.35);
+            targetCtx.lineTo(cx + rx * 0.55, cy - ry * 0.35);
+            targetCtx.stroke();
+
+            // Jagged glitch seam
+            targetCtx.fillStyle = '#4ade80';
+            for (let k = -4; k <= 4; k++) {
+                const gx = cx + ((Math.sin(k * 7 + Math.floor(t * 6)) * 6) * sc);
+                targetCtx.fillRect(gx - 2 * sc, cy + k * ry * 0.2, 6 * sc, 7 * sc);
+            }
+            targetCtx.restore();
+        } else if (skinId === 'ancient') {
+            targetCtx.save();
+            traceBodyPath(targetCtx, cx, cy, rx, ry);
+            targetCtx.clip();
+
+            // Cracks & golden veins
+            targetCtx.strokeStyle = '#fbbf24';
+            targetCtx.lineWidth = 2 * sc;
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - rx * 0.65, cy - ry * 0.6);
+            targetCtx.lineTo(cx - rx * 0.35, cy - ry * 0.2);
+            targetCtx.lineTo(cx - rx * 0.5, cy + ry * 0.35);
+            targetCtx.moveTo(cx + rx * 0.6, cy - ry * 0.5);
+            targetCtx.lineTo(cx + rx * 0.3, cy + ry * 0.1);
+            targetCtx.lineTo(cx + rx * 0.55, cy + ry * 0.65);
+            targetCtx.stroke();
+
+            // Moss patches & hanging vines
+            targetCtx.fillStyle = '#15803d';
+            [[-0.65, -0.5, 0.24], [0.58, 0.35, 0.28], [-0.4, 0.72, 0.3]].forEach(([mx, my, mr]) => {
+                targetCtx.beginPath();
+                targetCtx.arc(cx + mx * rx, cy + my * ry, rx * mr, 0, Math.PI * 2);
+                targetCtx.fill();
+            });
+            targetCtx.strokeStyle = '#22c55e';
+            targetCtx.lineWidth = 3 * sc;
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - rx * 0.8, cy - ry * 0.65);
+            targetCtx.quadraticCurveTo(cx - rx * 0.7, cy, cx - rx * 0.85, cy + ry * 0.5);
+            targetCtx.moveTo(cx + rx * 0.78, cy - ry * 0.7);
+            targetCtx.quadraticCurveTo(cx + rx * 0.65, cy + ry * 0.1, cx + rx * 0.82, cy + ry * 0.6);
+            targetCtx.stroke();
+
+            // Glowing ancient runes on lower torso
+            const runeGlow = 0.6 + 0.4 * Math.sin(t * 2.8);
+            targetCtx.strokeStyle = `rgba(251, 191, 36, ${runeGlow})`;
+            targetCtx.lineWidth = 2.2 * sc;
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - rx * 0.22, cy + ry * 0.48);
+            targetCtx.lineTo(cx - rx * 0.22, cy + ry * 0.74);
+            targetCtx.lineTo(cx - rx * 0.1, cy + ry * 0.61);
+            targetCtx.moveTo(cx + rx * 0.22, cy + ry * 0.48);
+            targetCtx.lineTo(cx + rx * 0.1, cy + ry * 0.61);
+            targetCtx.lineTo(cx + rx * 0.22, cy + ry * 0.74);
+            targetCtx.stroke();
+            targetCtx.restore();
+        }
+
+        // Body outline
+        traceBodyPath(targetCtx, cx, cy, rx, ry);
+        targetCtx.lineWidth = isMini ? 3 : 4;
+        targetCtx.strokeStyle = edgeCol;
+        targetCtx.stroke();
+
+        // Ancient Verity stone shoulder-pad armor plates
+        if (skinId === 'ancient') {
+            [-1, 1].forEach(dir => {
+                targetCtx.save();
+                targetCtx.translate(cx + dir * rx * 0.88, cy - ry * 0.15);
+                targetCtx.rotate(dir * 0.25);
+                targetCtx.fillStyle = '#57534e';
+                targetCtx.strokeStyle = '#f59e0b';
+                targetCtx.lineWidth = 2.2 * sc;
+                targetCtx.beginPath();
+                targetCtx.roundRect(-16 * sc, -14 * sc, 32 * sc, 28 * sc, 8 * sc);
+                targetCtx.fill();
+                targetCtx.stroke();
+                targetCtx.restore();
+            });
+        }
+
+        // Classic / Maid / Chibi cheek blush
+        if ((fat > 40 && skinId === 'classic') || skinId === 'maid' || skinId === 'chibi') {
+            const cScale = skinId === 'classic' ? Math.min(fat / 1500, 1) : 0.7;
+            const cRad = (12 + cScale * 18) * sc;
+            targetCtx.fillStyle = skinId === 'classic'
+                ? `rgba(255, 60, 60, ${0.12 + redFactor * 0.35})`
+                : 'rgba(244, 114, 182, 0.42)';
+            targetCtx.beginPath();
+            targetCtx.arc(cx - rx * 0.56, cy + ry * 0.16, cRad, 0, Math.PI * 2);
+            targetCtx.arc(cx + rx * 0.56, cy + ry * 0.16, cRad, 0, Math.PI * 2);
+            targetCtx.fill();
+        }
+
+        renderChain(targetCtx, eqAcc.chain, cx, cy, rx, ry);
+        renderShoulderAccessory(targetCtx, eqAcc.shoulder, cx, cy, rx, ry);
+
+        // Chibi red bow + golden bell on neck/chest
+        if (isChibi) {
+            const by = cy + ry * 0.38;
+            targetCtx.save();
+            targetCtx.fillStyle = '#ef4444';
+            targetCtx.strokeStyle = '#7f1d1d';
+            targetCtx.lineWidth = 2 * sc;
+            [-1, 1].forEach(dir => {
+                targetCtx.beginPath();
+                targetCtx.moveTo(cx, by);
+                targetCtx.lineTo(cx + dir * 24 * sc, by - 12 * sc);
+                targetCtx.lineTo(cx + dir * 22 * sc, by + 12 * sc);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+            });
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.strokeStyle = '#92400e';
+            targetCtx.beginPath();
+            targetCtx.arc(cx, by + 4 * sc, 8 * sc, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+        }
+
+        const eyeX = Math.min(rx * 0.32, 85);
+        const eyeY = cy - ry * 0.2;
+        const eyeSquish = Math.min(fat / 5000, 0.42);
+
+        if (skinId === 'ancient') {
+            // Chiseled golden mask with glowing amber eye sockets
+            targetCtx.save();
+            targetCtx.fillStyle = '#b45309';
+            targetCtx.strokeStyle = '#fde047';
+            targetCtx.lineWidth = 2.5 * sc;
+            targetCtx.beginPath();
+            targetCtx.roundRect(cx - rx * 0.56, cy - ry * 0.52, rx * 1.12, ry * 0.88, 16 * sc);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            const amber = 0.72 + 0.28 * Math.sin(t * 3.2);
+            [-1, 1].forEach(dir => {
+                const ex = cx + dir * eyeX;
+                targetCtx.fillStyle = '#1c1917';
+                targetCtx.beginPath();
+                targetCtx.ellipse(ex, eyeY, 13 * sc, 10 * sc, dir * 0.18, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.shadowColor = '#f59e0b';
+                targetCtx.shadowBlur = 14;
+                targetCtx.fillStyle = `rgba(251, 191, 36, ${amber})`;
+                targetCtx.beginPath();
+                targetCtx.arc(ex, eyeY, 6.5 * sc, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.shadowBlur = 0;
+            });
+
+            renderGlasses(targetCtx, eqAcc.glasses, cx, eyeY, eyeX);
+
+            targetCtx.strokeStyle = '#1c1917';
+            targetCtx.lineWidth = 3.5 * sc;
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - rx * 0.28, cy + ry * 0.14);
+            targetCtx.lineTo(cx + rx * 0.28, cy + ry * 0.14);
+            targetCtx.stroke();
+            targetCtx.restore();
+        } else {
+            // Eyes
+            [-1, 1].forEach(dir => {
+                const ex = cx + dir * eyeX;
+                if (skinId === 'parasite' && dir === 1) {
+                    // Error symbol X instead of right eye
+                    targetCtx.save();
+                    targetCtx.fillStyle = '#18181b';
+                    targetCtx.strokeStyle = '#ef4444';
+                    targetCtx.lineWidth = 2.5 * sc;
+                    targetCtx.beginPath();
+                    targetCtx.roundRect(ex - 14 * sc, eyeY - 14 * sc, 28 * sc, 28 * sc, 5 * sc);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                    targetCtx.strokeStyle = '#f87171';
+                    targetCtx.lineWidth = 3.5 * sc;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(ex - 7 * sc, eyeY - 7 * sc);
+                    targetCtx.lineTo(ex + 7 * sc, eyeY + 7 * sc);
+                    targetCtx.moveTo(ex + 7 * sc, eyeY - 7 * sc);
+                    targetCtx.lineTo(ex - 7 * sc, eyeY + 7 * sc);
+                    targetCtx.stroke();
+                    targetCtx.restore();
+                } else if (skinId === 'maid' || skinId === 'chibi') {
+                    // Big expressive anime eyes
+                    const er = (skinId === 'chibi' ? 16 : 15.5) * sc;
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(ex, eyeY, er, er * 1.12 * (1 - eyeSquish * 0.5), 0, 0, Math.PI * 2);
+                    targetCtx.fillStyle = '#ffffff';
+                    targetCtx.fill();
+                    targetCtx.lineWidth = 2.4 * sc;
+                    targetCtx.strokeStyle = '#111827';
+                    targetCtx.stroke();
+
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(ex, eyeY + 1.5 * sc, er * 0.66, er * 0.8, 0, 0, Math.PI * 2);
+                    targetCtx.fillStyle = skinId === 'maid' ? '#be185d' : '#ec4899';
+                    targetCtx.fill();
+
+                    targetCtx.beginPath();
+                    targetCtx.arc(ex, eyeY + 2 * sc, er * 0.33, 0, Math.PI * 2);
+                    targetCtx.fillStyle = '#111827';
+                    targetCtx.fill();
+
+                    if (skinId === 'maid') {
+                        // Shimmering heart highlight inside gothic maid eyes
+                        const hs = 4.6 * sc;
+                        const hx = ex - 2.5 * sc;
+                        const hy = eyeY - 3 * sc;
+                        targetCtx.fillStyle = '#fbcfe8';
+                        targetCtx.beginPath();
+                        targetCtx.moveTo(hx, hy + hs * 0.55);
+                        targetCtx.bezierCurveTo(hx - hs * 1.1, hy - hs * 0.1, hx - hs * 0.8, hy - hs * 0.9, hx, hy - hs * 0.3);
+                        targetCtx.bezierCurveTo(hx + hs * 0.8, hy - hs * 0.9, hx + hs * 1.1, hy - hs * 0.1, hx, hy + hs * 0.55);
+                        targetCtx.fill();
+                        targetCtx.fillStyle = '#ffffff';
+                        targetCtx.beginPath();
+                        targetCtx.arc(ex + 4.2 * sc, eyeY + 5 * sc, 1.9 * sc, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    } else {
+                        targetCtx.fillStyle = '#ffffff';
+                        targetCtx.beginPath();
+                        targetCtx.arc(ex - 4 * sc, eyeY - 4 * sc, 3.6 * sc, 0, Math.PI * 2);
+                        targetCtx.arc(ex + 4 * sc, eyeY + 5 * sc, 1.8 * sc, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    }
+
+                    // Eyelash arc
+                    targetCtx.beginPath();
+                    targetCtx.strokeStyle = '#111827';
+                    targetCtx.lineWidth = 3.2 * sc;
+                    targetCtx.arc(ex, eyeY, er, Math.PI + 0.3, -0.3);
+                    targetCtx.stroke();
+                } else {
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(ex, eyeY, 14 * sc, 14 * sc * (1 - eyeSquish), 0, 0, Math.PI * 2);
+                    targetCtx.fillStyle = redFactor > 0.6 && skinId === 'classic' ? '#ffe4e6' : '#ffffff';
+                    targetCtx.fill();
+                    targetCtx.lineWidth = 2.5 * sc;
+                    targetCtx.strokeStyle = '#111';
+                    targetCtx.stroke();
+
+                    targetCtx.beginPath();
+                    targetCtx.arc(ex + dir * 2 * sc, eyeY - 1 * sc, 5 * sc, 0, Math.PI * 2);
+                    targetCtx.fillStyle = '#111';
+                    targetCtx.fill();
+
+                    targetCtx.beginPath();
+                    targetCtx.strokeStyle = '#111';
+                    targetCtx.lineWidth = 3.5 * sc;
+                    targetCtx.lineCap = 'round';
+                    if (mode === 'gym') {
+                        targetCtx.moveTo(ex - 14 * sc, eyeY - (22 - dir * 4) * sc);
+                        targetCtx.lineTo(ex + 14 * sc, eyeY - (22 + dir * 4) * sc);
+                    } else {
+                        targetCtx.moveTo(ex - 14 * sc, eyeY - 20 * sc);
+                        targetCtx.quadraticCurveTo(ex, eyeY - 25 * sc, ex + 14 * sc, eyeY - 18 * sc);
+                    }
+                    targetCtx.stroke();
+                }
+            });
+
+            renderGlasses(targetCtx, eqAcc.glasses, cx, eyeY, eyeX);
+
+            const smileW = Math.min(rx * 0.5, 110);
+            const mouthY = cy + ry * 0.08;
+
+            if (mouthOpen) {
+                const gaspH = pantPulse > 0.35 && !isMini ? (12 + breathLvl * 10) * sc : 18 * sc;
+                targetCtx.beginPath();
+                targetCtx.ellipse(cx, mouthY + 8 * sc, smileW * 0.42, gaspH, 0, 0, Math.PI * 2);
+                targetCtx.fillStyle = '#7f1d1d';
+                targetCtx.fill();
+                targetCtx.lineWidth = 3 * sc;
+                targetCtx.strokeStyle = '#111';
+                targetCtx.stroke();
+            } else if (skinId === 'maid') {
+                // Sly cute anime cat-smile
+                targetCtx.beginPath();
+                targetCtx.strokeStyle = '#27192c';
+                targetCtx.lineWidth = 3.2 * sc;
+                targetCtx.lineCap = 'round';
+                targetCtx.moveTo(cx - smileW * 0.52, mouthY + 2 * sc);
+                targetCtx.quadraticCurveTo(cx - smileW * 0.25, mouthY + 14 * sc, cx, mouthY + 4 * sc);
+                targetCtx.quadraticCurveTo(cx + smileW * 0.25, mouthY + 14 * sc, cx + smileW * 0.56, mouthY - 2 * sc);
+                targetCtx.stroke();
+            } else {
+                targetCtx.beginPath();
+                targetCtx.strokeStyle = '#111';
+                targetCtx.lineWidth = 4.5 * sc;
+                targetCtx.lineCap = 'round';
+                targetCtx.moveTo(cx - smileW, mouthY);
+                targetCtx.quadraticCurveTo(cx, mouthY + 30 * sc, cx + smileW, mouthY - 3 * sc);
+                targetCtx.stroke();
+            }
+        }
+
+        if (skinId === 'maid') {
+            // Unclipped bottom black lace collar with white frill + velvet bow + ruby gem
+            targetCtx.save();
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.strokeStyle = '#18181b';
+            targetCtx.lineWidth = 2 * sc;
+            for (let i = -4; i <= 4; i++) {
+                const fx = cx + i * rx * 0.16;
+                const fy = cy + ry * 0.88 - Math.abs(i) * 3.5 * sc;
+                targetCtx.beginPath();
+                targetCtx.arc(fx, fy + 6 * sc, 9.5 * sc, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.stroke();
+            }
+            targetCtx.fillStyle = '#09090b';
+            targetCtx.strokeStyle = '#27192c';
+            targetCtx.lineWidth = 2.6 * sc;
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - rx * 0.72, cy + ry * 0.68);
+            targetCtx.quadraticCurveTo(cx, cy + ry * 0.96, cx + rx * 0.72, cy + ry * 0.68);
+            targetCtx.quadraticCurveTo(cx, cy + ry * 1.12, cx - rx * 0.72, cy + ry * 0.68);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Velvet bow + ruby gem at collar center
+            const by = cy + ry * 0.9;
+            targetCtx.fillStyle = '#881337';
+            targetCtx.strokeStyle = '#18181b';
+            targetCtx.lineWidth = 2 * sc;
+            [-1, 1].forEach(dir => {
+                targetCtx.beginPath();
+                targetCtx.moveTo(cx, by);
+                targetCtx.lineTo(cx + dir * 24 * sc, by - 11 * sc);
+                targetCtx.lineTo(cx + dir * 21 * sc, by + 12 * sc);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+            });
+            targetCtx.fillStyle = '#e11d48';
+            targetCtx.strokeStyle = '#fda4af';
+            targetCtx.lineWidth = 1.6 * sc;
+            targetCtx.beginPath();
+            targetCtx.arc(cx, by + 1 * sc, 6.5 * sc, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Unclipped top gothic black-and-white lace maid headdress + silver chains
+            const hy = cy - ry * 0.96;
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.strokeStyle = '#18181b';
+            targetCtx.lineWidth = 2 * sc;
+            for (let i = -4; i <= 4; i++) {
+                const lx = cx + i * rx * 0.16;
+                const ly = hy - 5 * sc + Math.abs(i) * 2.5 * sc;
+                targetCtx.beginPath();
+                targetCtx.arc(lx, ly, 10 * sc, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.stroke();
+            }
+            targetCtx.fillStyle = '#09090b';
+            targetCtx.beginPath();
+            targetCtx.ellipse(cx, hy + 2 * sc, rx * 0.72, 13 * sc, 0, Math.PI, 0);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Dangling silver chain pendants on left & right of headdress
+            [-1, 1].forEach(dir => {
+                const sway = Math.sin(t * 2.2 + dir) * 3 * sc;
+                const chX = cx + dir * rx * 0.64;
+                const chY = hy + 4 * sc;
+                targetCtx.strokeStyle = '#e2e8f0';
+                targetCtx.lineWidth = 1.8 * sc;
+                targetCtx.beginPath();
+                targetCtx.moveTo(chX, chY);
+                targetCtx.quadraticCurveTo(chX + sway * 0.6, chY + 14 * sc, chX + sway, chY + 26 * sc);
+                targetCtx.stroke();
+                targetCtx.fillStyle = '#f8fafc';
+                targetCtx.beginPath();
+                targetCtx.arc(chX + sway, chY + 27 * sc, 3.2 * sc, 0, Math.PI * 2);
+                targetCtx.fill();
+            });
+
+            // Floating translucent glowing petals & sparkles around maid Verity
+            for (let i = 0; i < 6; i++) {
+                const pa = t * 0.7 + i * (Math.PI / 3);
+                const px = cx + Math.cos(pa) * rx * 1.22;
+                const py = cy + Math.sin(pa * 1.2) * ry * 0.95;
+                targetCtx.save();
+                targetCtx.translate(px, py);
+                targetCtx.rotate(t + i);
+                targetCtx.fillStyle = i % 2 === 0 ? 'rgba(244, 114, 182, 0.55)' : 'rgba(255, 255, 255, 0.65)';
+                targetCtx.beginPath();
+                targetCtx.ellipse(0, 0, 5.5 * sc, 2.8 * sc, 0, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.restore();
+            }
+            targetCtx.restore();
+        }
+
+        renderHat(targetCtx, eqAcc.hat, cx, cy - ry, rx, t);
         targetCtx.restore();
     }
 
@@ -2277,228 +3473,20 @@
         const rx = Math.min(54 + Math.sqrt(state.fat) * 1.9, maxRx) + Math.sin(squash) * 14 + heave * 0.55;
         const ry = Math.min(54 + Math.sqrt(state.fat) * 0.75, maxRy) - Math.sin(squash) * 9 + heave * 0.3;
 
-        const activeSkin = previewAuraOverride ? state.equippedSkin : state.equippedSkin;
-        const activeAura = previewAuraOverride || state.equippedAura;
-        const eqAcc = state.equippedAccessories || {};
-
-        renderAura(ctx, activeAura, cx, cy, rx, ry, cosAnimTime);
-        renderBackAccessory(ctx, eqAcc.back, cx, cy, rx, ry);
-
-        const redFactor = Math.min(state.fat / 3000, 1);
-        let r = Math.round(255 - redFactor * 35);
-        let g = Math.round(223 * (1 - redFactor * 0.86));
-        let b = Math.round(20 * (1 - redFactor * 0.8));
-
-        if (state.fat >= PURPLE_WEIGHT_THRESHOLD) {
-            const pRatio = Math.min(1, 0.55 + ((state.fat - PURPLE_WEIGHT_THRESHOLD) / 400000000) * 0.45);
-            r = Math.round(r * (1 - pRatio) + 168 * pRatio);
-            g = Math.round(g * (1 - pRatio) + 64 * pRatio);
-            b = Math.round(b * (1 - pRatio) + 214 * pRatio);
-        }
-
-        ctx.save();
-
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + ry * 0.92, rx * 0.95, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        traceBodyPath(ctx, cx, cy, rx, ry);
-
-        let edgeCol = `rgb(${Math.max(r - 45, 70)}, ${Math.max(g - 40, 10)}, ${Math.max(b - 25, 10)})`;
-
-        if (activeSkin === 'mint') {
-            const grad = ctx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 10, cx, cy, Math.max(rx, ry));
-            grad.addColorStop(0, '#a7f3d0');
-            grad.addColorStop(0.75, '#34d399');
-            grad.addColorStop(1, '#059669');
-            ctx.fillStyle = grad;
-            edgeCol = '#059669';
-        } else if (activeSkin === 'lava') {
-            const pulse = 0.5 + 0.5 * Math.sin(cosAnimTime * 2.5);
-            const grad = ctx.createRadialGradient(cx, cy + ry * 0.15, 8, cx, cy, Math.max(rx, ry));
-            grad.addColorStop(0, `rgba(251, 146, 60, ${0.7 + pulse * 0.3})`);
-            grad.addColorStop(0.45, '#7c2d12');
-            grad.addColorStop(1, '#1c1917');
-            ctx.fillStyle = grad;
-            edgeCol = '#ea580c';
-        } else if (activeSkin === 'cyber') {
-            const shift = (Math.sin(cosAnimTime * 1.4) + 1) * 0.5;
-            const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-            grad.addColorStop(0, shift > 0.5 ? '#06b6d4' : '#3b82f6');
-            grad.addColorStop(0.5, '#1e1b4b');
-            grad.addColorStop(1, shift > 0.5 ? '#d946ef' : '#06b6d4');
-            ctx.fillStyle = grad;
-            ctx.shadowColor = shift > 0.5 ? '#22d3ee' : '#e879f9';
-            ctx.shadowBlur = 18;
-            edgeCol = '#67e8f9';
-        } else if (activeSkin === 'gold') {
-            const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-            grad.addColorStop(0, '#92400e');
-            grad.addColorStop(0.28, '#f59e0b');
-            grad.addColorStop(0.5, '#fef9c3');
-            grad.addColorStop(0.72, '#d97706');
-            grad.addColorStop(1, '#78350f');
-            ctx.fillStyle = grad;
-            ctx.shadowColor = 'rgba(250, 204, 21, 0.55)';
-            ctx.shadowBlur = 14;
-            edgeCol = '#fde047';
-        } else if (activeSkin === 'cosmos') {
-            const grad = ctx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.2, 8, cx, cy, Math.max(rx, ry) * 1.1);
-            grad.addColorStop(0, '#4c1d95');
-            grad.addColorStop(0.5, '#1e1b4b');
-            grad.addColorStop(1, '#030014');
-            ctx.fillStyle = grad;
-            ctx.shadowColor = 'rgba(139, 92, 246, 0.6)';
-            ctx.shadowBlur = 16;
-            edgeCol = '#818cf8';
-        } else {
-            const mainCol = `rgb(${r}, ${g}, ${b})`;
-            const grad = ctx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 10, cx, cy, Math.max(rx, ry));
-            grad.addColorStop(0, `rgb(${Math.min(r + 25, 255)}, ${Math.min(g + 25, 255)}, ${Math.min(b + 25, 255)})`);
-            grad.addColorStop(0.75, mainCol);
-            grad.addColorStop(1, edgeCol);
-            ctx.fillStyle = grad;
-        }
-
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        if (activeSkin === 'gold') {
-            ctx.save();
-            traceBodyPath(ctx, cx, cy, rx, ry);
-            ctx.clip();
-            const sweep = ((cosAnimTime * 90) % (rx * 4)) - rx * 2;
-            const sheen = ctx.createLinearGradient(cx + sweep - 35, cy - ry, cx + sweep + 35, cy + ry);
-            sheen.addColorStop(0, 'rgba(255,255,255,0)');
-            sheen.addColorStop(0.5, 'rgba(255,255,255,0.48)');
-            sheen.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.fillStyle = sheen;
-            ctx.fillRect(cx - rx * 1.2, cy - ry * 1.2, rx * 2.4, ry * 2.4);
-
-            for (let i = 0; i < 4; i++) {
-                const a = Math.abs(Math.sin(cosAnimTime * 2.2 + i * 1.7));
-                const sx = cx + Math.cos(i * 2.1) * rx * 0.55;
-                const sy = cy + Math.sin(i * 3.1) * ry * 0.45;
-                ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.9})`;
-                ctx.beginPath();
-                ctx.arc(sx, sy, 2.5 + a * 2, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
-        } else if (activeSkin === 'cosmos') {
-            ctx.save();
-            traceBodyPath(ctx, cx, cy, rx, ry);
-            ctx.clip();
-            const neb = ctx.createRadialGradient(cx + Math.sin(cosAnimTime * 0.6) * 18, cy + ry * 0.25, 4, cx, cy + ry * 0.2, rx * 0.75);
-            neb.addColorStop(0, 'rgba(236, 72, 153, 0.38)');
-            neb.addColorStop(0.5, 'rgba(56, 189, 248, 0.22)');
-            neb.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = neb;
-            ctx.fillRect(cx - rx * 1.2, cy - ry * 1.2, rx * 2.4, ry * 2.4);
-
-            const stars = [
-                [-0.55, -0.45], [0.48, -0.5], [-0.35, 0.35],
-                [0.45, 0.25], [0.0, 0.52], [-0.62, 0.08], [0.62, -0.05]
-            ];
-            stars.forEach(([sx, sy], idx) => {
-                const tw = 0.4 + 0.6 * Math.abs(Math.sin(cosAnimTime * 2 + idx));
-                ctx.fillStyle = `rgba(255, 255, 255, ${tw})`;
-                ctx.beginPath();
-                ctx.arc(cx + sx * rx, cy + sy * ry, 1.5 + tw * 1.4, 0, Math.PI * 2);
-                ctx.fill();
-            });
-            ctx.restore();
-        } else if (activeSkin === 'cyber') {
-            ctx.save();
-            traceBodyPath(ctx, cx, cy, rx, ry);
-            ctx.clip();
-            const scanY = cy - ry + ((cosAnimTime * 45) % (ry * 2));
-            const scanGrad = ctx.createLinearGradient(0, scanY - 12, 0, scanY + 12);
-            scanGrad.addColorStop(0, 'rgba(34, 211, 238, 0)');
-            scanGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.32)');
-            scanGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
-            ctx.fillStyle = scanGrad;
-            ctx.fillRect(cx - rx * 1.2, scanY - 12, rx * 2.4, 24);
-            ctx.restore();
-        }
-
-        traceBodyPath(ctx, cx, cy, rx, ry);
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = edgeCol;
-        ctx.stroke();
-
-        if (state.fat > 40 && activeSkin === 'classic') {
-            const cScale = Math.min(state.fat / 1500, 1);
-            const cRad = 14 + cScale * 24;
-            ctx.fillStyle = `rgba(255, 60, 60, ${0.12 + redFactor * 0.35})`;
-            ctx.beginPath();
-            ctx.arc(cx - rx * 0.56, cy + ry * 0.16, cRad, 0, Math.PI * 2);
-            ctx.arc(cx + rx * 0.56, cy + ry * 0.16, cRad, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        renderChain(ctx, eqAcc.chain, cx, cy, rx, ry);
-
-        const eyeX = Math.min(rx * 0.32, 85);
-        const eyeY = cy - ry * 0.2;
-        const eyeSquish = Math.min(state.fat / 5000, 0.42);
-
-        [-1, 1].forEach(dir => {
-            const ex = cx + dir * eyeX;
-            ctx.beginPath();
-            ctx.ellipse(ex, eyeY, 14, 14 * (1 - eyeSquish), 0, 0, Math.PI * 2);
-            ctx.fillStyle = redFactor > 0.6 && activeSkin === 'classic' ? '#ffe4e6' : '#ffffff';
-            ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = '#111';
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(ex + dir * 2, eyeY - 1, 5, 0, Math.PI * 2);
-            ctx.fillStyle = '#111';
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.strokeStyle = '#111';
-            ctx.lineWidth = 3.5;
-            ctx.lineCap = 'round';
-            if (state.mode === 'gym') {
-                ctx.moveTo(ex - 14, eyeY - 22 + dir * 4);
-                ctx.lineTo(ex + 14, eyeY - 22 - dir * 4);
-            } else {
-                ctx.moveTo(ex - 14, eyeY - 20);
-                ctx.quadraticCurveTo(ex, eyeY - 25, ex + 14, eyeY - 18);
-            }
-            ctx.stroke();
+        renderVerityCharacter(ctx, {
+            cx, cy, rx, ry,
+            fat: state.fat,
+            mode: state.mode,
+            skinId: state.equippedSkin || 'classic',
+            auraId: previewAuraOverride || state.equippedAura,
+            eqAcc: state.equippedAccessories || {},
+            t: cosAnimTime,
+            mouthOpen: flyingFoods.length > 0 || (state.mode === 'gym' && squash > 0.5) || pantPulse > 0.35,
+            pantPulse,
+            breathLvl,
+            squash,
+            isMini: false
         });
-
-        renderGlasses(ctx, eqAcc.glasses, cx, eyeY, eyeX);
-
-        const mouthOpen = flyingFoods.length > 0 || (state.mode === 'gym' && squash > 0.5) || pantPulse > 0.35;
-        const smileW = Math.min(rx * 0.5, 110);
-        const mouthY = cy + ry * 0.08;
-
-        if (mouthOpen) {
-            const gaspH = pantPulse > 0.35 && flyingFoods.length === 0 ? 12 + breathLvl * 10 : 18;
-            ctx.beginPath();
-            ctx.ellipse(cx, mouthY + 8, smileW * 0.42, gaspH, 0, 0, Math.PI * 2);
-            ctx.fillStyle = '#7f1d1d';
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#111';
-            ctx.stroke();
-        } else {
-            ctx.beginPath();
-            ctx.strokeStyle = '#111';
-            ctx.lineWidth = 4.5;
-            ctx.lineCap = 'round';
-            ctx.moveTo(cx - smileW, mouthY);
-            ctx.quadraticCurveTo(cx, mouthY + 30, cx + smileW, mouthY - 3);
-            ctx.stroke();
-        }
-
-        renderHat(ctx, eqAcc.hat, cx, cy - ry, rx);
 
         const sweatLevel = Math.floor(state.fat / 100) + (state.mode === 'gym' ? 4 : 0);
         if (sweatLevel > 0 && Math.random() < Math.min(0.03 + sweatLevel * 0.012 + breathLvl * 0.08, 0.45)) {
@@ -2510,8 +3498,6 @@
                 life: 1.0
             });
         }
-
-        ctx.restore();
     }
 
     function getGymMultiplier() {
@@ -2860,103 +3846,17 @@
         const rx = Math.min(54 + Math.sqrt(state.fat) * 1.4, w * 0.28, 105);
         const ry = Math.min(48 + Math.sqrt(state.fat) * 0.6, h * 0.28, 76);
 
-        const activeSkin = state.equippedSkin || 'classic';
-        const activeAura = cosActiveSection === 'shop' ? selectedShopAuraId : state.equippedAura;
-        const eqAcc = state.equippedAccessories || {};
-
-        renderAura(cosPreviewCtx, activeAura, cx, cy, rx, ry, cosAnimTime);
-        renderBackAccessory(cosPreviewCtx, eqAcc.back, cx, cy, rx, ry);
-
-        const redFactor = Math.min(state.fat / 3000, 1);
-        let r = Math.round(255 - redFactor * 35);
-        let g = Math.round(223 * (1 - redFactor * 0.86));
-        let b = Math.round(20 * (1 - redFactor * 0.8));
-        if (state.fat >= PURPLE_WEIGHT_THRESHOLD) {
-            const pRatio = Math.min(1, 0.55 + ((state.fat - PURPLE_WEIGHT_THRESHOLD) / 400000000) * 0.45);
-            r = Math.round(r * (1 - pRatio) + 168 * pRatio);
-            g = Math.round(g * (1 - pRatio) + 64 * pRatio);
-            b = Math.round(b * (1 - pRatio) + 214 * pRatio);
-        }
-
-        cosPreviewCtx.save();
-        traceBodyPath(cosPreviewCtx, cx, cy, rx, ry);
-        let edgeCol = `rgb(${Math.max(r - 45, 70)}, ${Math.max(g - 40, 10)}, ${Math.max(b - 25, 10)})`;
-
-        if (activeSkin === 'mint') {
-            const grad = cosPreviewCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 8, cx, cy, Math.max(rx, ry));
-            grad.addColorStop(0, '#a7f3d0'); grad.addColorStop(0.75, '#34d399'); grad.addColorStop(1, '#059669');
-            cosPreviewCtx.fillStyle = grad; edgeCol = '#059669';
-        } else if (activeSkin === 'lava') {
-            const pulse = 0.5 + 0.5 * Math.sin(cosAnimTime * 2.5);
-            const grad = cosPreviewCtx.createRadialGradient(cx, cy + ry * 0.15, 6, cx, cy, Math.max(rx, ry));
-            grad.addColorStop(0, `rgba(251, 146, 60, ${0.7 + pulse * 0.3})`); grad.addColorStop(0.45, '#7c2d12'); grad.addColorStop(1, '#1c1917');
-            cosPreviewCtx.fillStyle = grad; edgeCol = '#ea580c';
-        } else if (activeSkin === 'cyber') {
-            const shift = (Math.sin(cosAnimTime * 1.4) + 1) * 0.5;
-            const grad = cosPreviewCtx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-            grad.addColorStop(0, shift > 0.5 ? '#06b6d4' : '#3b82f6'); grad.addColorStop(0.5, '#1e1b4b'); grad.addColorStop(1, shift > 0.5 ? '#d946ef' : '#06b6d4');
-            cosPreviewCtx.fillStyle = grad; edgeCol = '#67e8f9';
-        } else if (activeSkin === 'gold') {
-            const grad = cosPreviewCtx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-            grad.addColorStop(0, '#92400e'); grad.addColorStop(0.5, '#fef9c3'); grad.addColorStop(1, '#78350f');
-            cosPreviewCtx.fillStyle = grad; edgeCol = '#fde047';
-        } else if (activeSkin === 'cosmos') {
-            const grad = cosPreviewCtx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.2, 6, cx, cy, Math.max(rx, ry) * 1.1);
-            grad.addColorStop(0, '#4c1d95'); grad.addColorStop(0.5, '#1e1b4b'); grad.addColorStop(1, '#030014');
-            cosPreviewCtx.fillStyle = grad; edgeCol = '#818cf8';
-        } else {
-            const mainCol = `rgb(${r}, ${g}, ${b})`;
-            const grad = cosPreviewCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.25, 8, cx, cy, Math.max(rx, ry));
-            grad.addColorStop(0, `rgb(${Math.min(r + 25, 255)}, ${Math.min(g + 25, 255)}, ${Math.min(b + 25, 255)})`);
-            grad.addColorStop(0.75, mainCol); grad.addColorStop(1, edgeCol);
-            cosPreviewCtx.fillStyle = grad;
-        }
-        cosPreviewCtx.fill();
-        cosPreviewCtx.lineWidth = 3.5;
-        cosPreviewCtx.strokeStyle = edgeCol;
-        cosPreviewCtx.stroke();
-
-        if (activeSkin === 'cosmos') {
-            [[-0.45, -0.35], [0.42, -0.4], [-0.3, 0.3], [0.38, 0.2]].forEach(([sx, sy], idx) => {
-                const tw = 0.4 + 0.6 * Math.abs(Math.sin(cosAnimTime * 2 + idx));
-                cosPreviewCtx.fillStyle = `rgba(255,255,255,${tw})`;
-                cosPreviewCtx.beginPath();
-                cosPreviewCtx.arc(cx + sx * rx, cy + sy * ry, 2, 0, Math.PI * 2);
-                cosPreviewCtx.fill();
-            });
-        }
-
-        renderChain(cosPreviewCtx, eqAcc.chain, cx, cy, rx, ry);
-
-        const eyeX = Math.min(rx * 0.32, 60);
-        const eyeY = cy - ry * 0.2;
-        [-1, 1].forEach(dir => {
-            const ex = cx + dir * eyeX;
-            cosPreviewCtx.beginPath();
-            cosPreviewCtx.arc(ex, eyeY, 11, 0, Math.PI * 2);
-            cosPreviewCtx.fillStyle = '#fff';
-            cosPreviewCtx.fill();
-            cosPreviewCtx.lineWidth = 2;
-            cosPreviewCtx.strokeStyle = '#111';
-            cosPreviewCtx.stroke();
-            cosPreviewCtx.beginPath();
-            cosPreviewCtx.arc(ex + dir * 1.5, eyeY - 1, 4, 0, Math.PI * 2);
-            cosPreviewCtx.fillStyle = '#111';
-            cosPreviewCtx.fill();
+        renderVerityCharacter(cosPreviewCtx, {
+            cx, cy, rx, ry,
+            fat: state.fat,
+            mode: state.mode,
+            skinId: state.equippedSkin || 'classic',
+            auraId: cosActiveSection === 'shop' ? selectedShopAuraId : state.equippedAura,
+            eqAcc: state.equippedAccessories || {},
+            t: cosAnimTime,
+            mouthOpen: false,
+            isMini: false
         });
-
-        renderGlasses(cosPreviewCtx, eqAcc.glasses, cx, eyeY, eyeX);
-
-        cosPreviewCtx.beginPath();
-        cosPreviewCtx.strokeStyle = '#111';
-        cosPreviewCtx.lineWidth = 3.5;
-        cosPreviewCtx.lineCap = 'round';
-        cosPreviewCtx.moveTo(cx - rx * 0.4, cy + ry * 0.08);
-        cosPreviewCtx.quadraticCurveTo(cx, cy + ry * 0.35, cx + rx * 0.4, cy + ry * 0.06);
-        cosPreviewCtx.stroke();
-
-        renderHat(cosPreviewCtx, eqAcc.hat, cx, cy - ry, rx);
-        cosPreviewCtx.restore();
 
         cosPreviewRaf = requestAnimationFrame(renderCosPreviewLoop);
     }
@@ -3240,111 +4140,24 @@
 
     function drawMiniVerityPreview(miniCtx, type, item, t) {
         miniCtx.clearRect(0, 0, 140, 140);
-        const cx = 70;
-        const cy = 78;
-        const rx = 38;
-        const ry = 32;
-
-        const skinId = type === 'skin' ? item.id : 'classic';
-        const acc = type === 'acc' ? item : null;
-
-        if (acc && acc.slot === 'back') {
-            renderBackAccessory(miniCtx, acc.id, cx, cy, rx, ry);
+        const eqAcc = {};
+        if (type === 'acc' && item && item.slot) {
+            eqAcc[item.slot] = item.id;
         }
-
-        miniCtx.save();
-        traceBodyPath(miniCtx, cx, cy, rx, ry);
-        let edgeCol = '#b45309';
-
-        if (skinId === 'mint') {
-            miniCtx.fillStyle = '#34d399';
-            edgeCol = '#059669';
-        } else if (skinId === 'lava') {
-            const g = miniCtx.createRadialGradient(cx, cy + 4, 4, cx, cy, 42);
-            g.addColorStop(0, '#fb923c');
-            g.addColorStop(0.5, '#7c2d12');
-            g.addColorStop(1, '#1c1917');
-            miniCtx.fillStyle = g;
-            edgeCol = '#ea580c';
-        } else if (skinId === 'cyber') {
-            const g = miniCtx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-            g.addColorStop(0, '#06b6d4');
-            g.addColorStop(0.5, '#1e1b4b');
-            g.addColorStop(1, '#d946ef');
-            miniCtx.fillStyle = g;
-            edgeCol = '#67e8f9';
-        } else if (skinId === 'gold') {
-            const g = miniCtx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-            g.addColorStop(0, '#92400e');
-            g.addColorStop(0.5, '#fef9c3');
-            g.addColorStop(1, '#d97706');
-            miniCtx.fillStyle = g;
-            edgeCol = '#fde047';
-        } else if (skinId === 'cosmos') {
-            const g = miniCtx.createRadialGradient(cx - 8, cy - 6, 4, cx, cy, 42);
-            g.addColorStop(0, '#4c1d95');
-            g.addColorStop(0.6, '#1e1b4b');
-            g.addColorStop(1, '#030014');
-            miniCtx.fillStyle = g;
-            edgeCol = '#818cf8';
-        } else {
-            miniCtx.fillStyle = '#ffdf14';
-        }
-
-        miniCtx.fill();
-        miniCtx.lineWidth = 3;
-        miniCtx.strokeStyle = edgeCol;
-        miniCtx.stroke();
-
-        if (skinId === 'cosmos') {
-            [[-18, -12], [16, -14], [-10, 12], [14, 8]].forEach(([sx, sy]) => {
-                miniCtx.fillStyle = '#fff';
-                miniCtx.beginPath();
-                miniCtx.arc(cx + sx, cy + sy, 1.8, 0, Math.PI * 2);
-                miniCtx.fill();
-            });
-        }
-
-        if (acc && acc.slot === 'chain') {
-            renderChain(miniCtx, acc.id, cx, cy, rx, ry);
-        }
-
-        [-1, 1].forEach(dir => {
-            const ex = cx + dir * 13;
-            const ey = cy - 7;
-            miniCtx.beginPath();
-            miniCtx.arc(ex, ey, 6, 0, Math.PI * 2);
-            miniCtx.fillStyle = '#fff';
-            miniCtx.fill();
-            miniCtx.lineWidth = 1.5;
-            miniCtx.strokeStyle = '#111';
-            miniCtx.stroke();
-            miniCtx.beginPath();
-            miniCtx.arc(ex + dir, ey, 2.5, 0, Math.PI * 2);
-            miniCtx.fillStyle = '#111';
-            miniCtx.fill();
+        renderVerityCharacter(miniCtx, {
+            cx: 70,
+            cy: 78,
+            rx: 34,
+            ry: 29,
+            fat: 0,
+            mode: 'food',
+            skinId: type === 'skin' ? item.id : 'classic',
+            auraId: null,
+            eqAcc,
+            t,
+            mouthOpen: false,
+            isMini: true
         });
-
-        if (acc && acc.slot === 'glasses') {
-            miniCtx.save();
-            miniCtx.translate(cx, cy - 7);
-            miniCtx.scale(0.55, 0.55);
-            renderGlasses(miniCtx, acc.id, 0, 0, 24);
-            miniCtx.restore();
-        }
-
-        miniCtx.beginPath();
-        miniCtx.strokeStyle = '#111';
-        miniCtx.lineWidth = 2.5;
-        miniCtx.moveTo(cx - 16, cy + 4);
-        miniCtx.quadraticCurveTo(cx, cy + 16, cx + 16, cy + 3);
-        miniCtx.stroke();
-
-        if (acc && acc.slot === 'hat') {
-            renderHat(miniCtx, acc.id, cx, cy - ry, rx);
-        }
-
-        miniCtx.restore();
     }
 
     function showDropResult(type, item, isDup, compAmount) {
@@ -3817,4 +4630,3 @@
 </script>
 </body>
 </html>
-```
