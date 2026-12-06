@@ -1281,12 +1281,12 @@
     const LOCATIONS = [
         { id: 'home_default', type: 'home', name: 'Хата Верити (Базовая)', price: 0, bonus: 0, desc: 'Родной продавленный диван и старые обои (без бонуса)' },
         { id: 'home_penthouse', type: 'home', name: 'Пентхаус VeriryCity', price: 1500, bonus: 0.25, desc: 'Панорамные окна на ночной город (+25% к поеданию кг)' },
-        { id: 'home_beach', type: 'home', name: 'Пляж', price: 2000000, bonus: 0.75, desc: 'Тёплое море, золотой песок и пальмы (+75% к поеданию кг)' },
-        { id: 'home_olympus', type: 'home', name: 'Олимп', price: 10000000, bonus: 1.5, desc: 'Античные мраморные колонны и облака богов (+150% к поеданию кг)' },
+        { id: 'home_beach', type: 'home', name: 'Пляж', price: 10000000, bonus: 0.75, desc: 'Тёплое море, золотой песок и пальмы (+75% к поеданию кг)' },
+        { id: 'home_olympus', type: 'home', name: 'Олимп', price: 100000000, bonus: 1.5, desc: 'Античные мраморные колонны и облака богов (+150% к поеданию кг)' },
         { id: 'gym_default', type: 'gym', name: 'Подвальная качалка', price: 0, bonus: 0, desc: 'Ржавые блины и суровая атмосфера (без бонуса)' },
         { id: 'gym_gold', type: 'gym', name: 'Элитный клуб GOLD', price: 3000, bonus: 0.25, desc: 'VIP-тренажёры для чемпионов (+25% к доходу в зале)' },
-        { id: 'gym_waterfall', type: 'gym', name: 'Элитный зал 5 звёзд с водопадом', price: 1000000, bonus: 0.75, desc: 'Панорамный зал с живым водопадом и мрамором (+75% к доходу в зале)' },
-        { id: 'gym_heaven', type: 'gym', name: 'Райская качалка', price: 20000000, bonus: 1.5, desc: 'Пушистые облака, сияющее солнце и золотые штанги (+150% к доходу в зале)' }
+        { id: 'gym_waterfall', type: 'gym', name: 'Элитный зал 5 звёзд с водопадом', price: 10000000, bonus: 0.75, desc: 'Панорамный зал с живым водопадом и мрамором (+75% к доходу в зале)' },
+        { id: 'gym_heaven', type: 'gym', name: 'Райская качалка', price: 100000000, bonus: 1.5, desc: 'Пушистые облака, сияющее солнце и золотые штанги (+150% к доходу в зале)' }
     ];
 
     const RANKS = [
@@ -1328,10 +1328,12 @@
         ownedAuras: [],
         equippedSkin: 'classic',
         equippedAccessories: { hat: null, glasses: null, chain: null, shoulder: null, back: null },
-        equippedAura: null
+        equippedAura: null,
+        bgPriceRebalanceV2: false
     };
 
-    let state = { ...defaultState };
+    let state = { ...defaultState, bgPriceRebalanceV2: true };
+    let showBgRebalanceNotice = false;
 
     try {
         const saved = localStorage.getItem('verity_qcold_save_v3');
@@ -1354,6 +1356,24 @@
             state.ownedAccessories = state.ownedAccessories.filter(id => id !== 'back_tentacles');
             if (typeof state.equippedAura === 'undefined' || state.equippedAura === 'aura_mirror') state.equippedAura = null;
             state.ownedAuras = state.ownedAuras.filter(id => id !== 'aura_mirror');
+
+            if (!state.bgPriceRebalanceV2) {
+                const REBALANCED_LOCS = ['home_beach', 'home_olympus', 'gym_waterfall', 'gym_heaven'];
+                const prevOwned = Array.isArray(state.ownedLocs) ? state.ownedLocs : ['home_default', 'gym_default'];
+                const hadRebalanced = prevOwned.some(id => REBALANCED_LOCS.includes(id));
+                state.ownedLocs = prevOwned.filter(id => !REBALANCED_LOCS.includes(id));
+                if (!state.ownedLocs.includes('home_default')) state.ownedLocs.push('home_default');
+                if (!state.ownedLocs.includes('gym_default')) state.ownedLocs.push('gym_default');
+                if (REBALANCED_LOCS.includes(state.homeLoc)) state.homeLoc = 'home_default';
+                if (REBALANCED_LOCS.includes(state.gymLoc)) state.gymLoc = 'gym_default';
+                state.bgPriceRebalanceV2 = true;
+                try {
+                    localStorage.setItem('verity_qcold_save_v3', JSON.stringify(state));
+                } catch (e2) {}
+                if (hadRebalanced) {
+                    showBgRebalanceNotice = true;
+                }
+            }
         }
     } catch (e) {}
 
@@ -4883,7 +4903,12 @@
     initNicknamePrompt();
     try {
         const UPD_KEY = 'verity_update_bg_bonuses_v1';
-        if (!localStorage.getItem(UPD_KEY)) {
+        if (showBgRebalanceNotice) {
+            localStorage.setItem(UPD_KEY, '1');
+            setTimeout(() => {
+                showToast('🔄 Элитные фоны получили новые цены и сброшены — теперь их можно купить заново!', 5500);
+            }, 600);
+        } else if (!localStorage.getItem(UPD_KEY)) {
             localStorage.setItem(UPD_KEY, '1');
             setTimeout(() => {
                 showToast('🆕 Обновление! Добавлены новые фоны: Хата теперь усиливает еду (+кг), а Зал — доход ($)!', 5500);
