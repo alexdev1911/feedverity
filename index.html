@@ -1333,7 +1333,6 @@
     };
 
     let state = { ...defaultState, bgPriceRebalanceV2: true };
-    let showBgRebalanceNotice = false;
 
     try {
         const saved = localStorage.getItem('verity_qcold_save_v3');
@@ -1360,7 +1359,6 @@
             if (!state.bgPriceRebalanceV2) {
                 const REBALANCED_LOCS = ['home_beach', 'home_olympus', 'gym_waterfall', 'gym_heaven'];
                 const prevOwned = Array.isArray(state.ownedLocs) ? state.ownedLocs : ['home_default', 'gym_default'];
-                const hadRebalanced = prevOwned.some(id => REBALANCED_LOCS.includes(id));
                 state.ownedLocs = prevOwned.filter(id => !REBALANCED_LOCS.includes(id));
                 if (!state.ownedLocs.includes('home_default')) state.ownedLocs.push('home_default');
                 if (!state.ownedLocs.includes('gym_default')) state.ownedLocs.push('gym_default');
@@ -1370,9 +1368,6 @@
                 try {
                     localStorage.setItem('verity_qcold_save_v3', JSON.stringify(state));
                 } catch (e2) {}
-                if (hadRebalanced) {
-                    showBgRebalanceNotice = true;
-                }
             }
         }
     } catch (e) {}
@@ -3755,23 +3750,13 @@
     }
 
     function getFoodMultiplier() {
-        let m = 1.0;
-        for (const loc of LOCATIONS) {
-            if (loc.type === 'home' && loc.bonus > 0 && state.ownedLocs.includes(loc.id)) {
-                m += loc.bonus;
-            }
-        }
-        return m;
+        const loc = LOCATIONS.find(l => l.id === state.homeLoc && l.type === 'home');
+        return 1.0 + (loc && loc.bonus > 0 ? loc.bonus : 0);
     }
 
     function getGymMultiplier() {
-        let m = 1.0;
-        for (const loc of LOCATIONS) {
-            if (loc.type === 'gym' && loc.bonus > 0 && state.ownedLocs.includes(loc.id)) {
-                m += loc.bonus;
-            }
-        }
-        return m;
+        const loc = LOCATIONS.find(l => l.id === state.gymLoc && l.type === 'gym');
+        return 1.0 + (loc && loc.bonus > 0 ? loc.bonus : 0);
     }
 
     function getRankName() {
@@ -4902,16 +4887,11 @@
     refreshUI();
     initNicknamePrompt();
     try {
-        const UPD_KEY = 'verity_update_bg_bonuses_v1';
-        if (showBgRebalanceNotice) {
+        const UPD_KEY = 'verity_update_new_bgs_v1';
+        if (!localStorage.getItem(UPD_KEY)) {
             localStorage.setItem(UPD_KEY, '1');
             setTimeout(() => {
-                showToast('🔄 Элитные фоны получили новые цены и сброшены — теперь их можно купить заново!', 5500);
-            }, 600);
-        } else if (!localStorage.getItem(UPD_KEY)) {
-            localStorage.setItem(UPD_KEY, '1');
-            setTimeout(() => {
-                showToast('🆕 Обновление! Добавлены новые фоны: Хата теперь усиливает еду (+кг), а Зал — доход ($)!', 5500);
+                showToast('🆕 Вышло обновление! Добавлены 4 новых фона для Хаты и Зала!', 5000);
             }, 600);
         }
     } catch (e) {}
