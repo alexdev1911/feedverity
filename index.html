@@ -1279,14 +1279,14 @@
     ];
 
     const LOCATIONS = [
-        { id: 'home_default', type: 'home', name: 'Хата Верити (Базовая)', price: 0, bonus: 0, desc: 'Родной продавленный диван и старые обои' },
-        { id: 'home_penthouse', type: 'home', name: 'Пентхаус VeriryCity', price: 1500, bonus: 0.35, desc: 'Панорамные окна на ночной город (+35% к доходу в зале)' },
-        { id: 'home_beach', type: 'home', name: 'Пляж', price: 500000, bonus: 1.5, desc: 'Тёплое море, золотой песок и пальмы (+150% к доходу в зале)' },
-        { id: 'home_olympus', type: 'home', name: 'Олимп', price: 2500000, bonus: 3.0, desc: 'Античные мраморные колонны и облака богов (+300% к доходу в зале)' },
-        { id: 'gym_default', type: 'gym', name: 'Подвальная качалка', price: 0, bonus: 0, desc: 'Ржавые блины и суровая атмосфера' },
-        { id: 'gym_gold', type: 'gym', name: 'Элитный клуб GOLD', price: 3000, bonus: 0.75, desc: 'VIP-тренажёры для чемпионов (+75% к доходу в зале)' },
-        { id: 'gym_waterfall', type: 'gym', name: 'Элитный зал 5 звёзд с водопадом', price: 1000000, bonus: 2.2, desc: 'Панорамный зал с живым водопадом и мрамором (+220% к доходу в зале)' },
-        { id: 'gym_heaven', type: 'gym', name: 'Райская качалка', price: 20000000, bonus: 5.0, desc: 'Пушистые облака, сияющее солнце и золотые штанги (+500% к доходу в зале)' }
+        { id: 'home_default', type: 'home', name: 'Хата Верити (Базовая)', price: 0, bonus: 0, desc: 'Родной продавленный диван и старые обои (без бонуса)' },
+        { id: 'home_penthouse', type: 'home', name: 'Пентхаус VeriryCity', price: 1500, bonus: 0.25, desc: 'Панорамные окна на ночной город (+25% к поеданию кг)' },
+        { id: 'home_beach', type: 'home', name: 'Пляж', price: 2000000, bonus: 0.75, desc: 'Тёплое море, золотой песок и пальмы (+75% к поеданию кг)' },
+        { id: 'home_olympus', type: 'home', name: 'Олимп', price: 10000000, bonus: 1.5, desc: 'Античные мраморные колонны и облака богов (+150% к поеданию кг)' },
+        { id: 'gym_default', type: 'gym', name: 'Подвальная качалка', price: 0, bonus: 0, desc: 'Ржавые блины и суровая атмосфера (без бонуса)' },
+        { id: 'gym_gold', type: 'gym', name: 'Элитный клуб GOLD', price: 3000, bonus: 0.25, desc: 'VIP-тренажёры для чемпионов (+25% к доходу в зале)' },
+        { id: 'gym_waterfall', type: 'gym', name: 'Элитный зал 5 звёзд с водопадом', price: 1000000, bonus: 0.75, desc: 'Панорамный зал с живым водопадом и мрамором (+75% к доходу в зале)' },
+        { id: 'gym_heaven', type: 'gym', name: 'Райская качалка', price: 20000000, bonus: 1.5, desc: 'Пушистые облака, сияющее солнце и золотые штанги (+150% к доходу в зале)' }
     ];
 
     const RANKS = [
@@ -1784,12 +1784,12 @@
     let steamClouds = [];
     let breathTexts = [];
 
-    function showToast(text) {
+    function showToast(text, duration = 2600) {
         const el = document.getElementById('toastBanner');
         el.textContent = text;
         el.classList.add('visible');
         clearTimeout(el._t);
-        el._t = setTimeout(() => el.classList.remove('visible'), 2600);
+        el._t = setTimeout(() => el.classList.remove('visible'), duration);
     }
 
     function spawnBreathSteam(breathLvl = getBreathIntensity()) {
@@ -3734,10 +3734,20 @@
         }
     }
 
+    function getFoodMultiplier() {
+        let m = 1.0;
+        for (const loc of LOCATIONS) {
+            if (loc.type === 'home' && loc.bonus > 0 && state.ownedLocs.includes(loc.id)) {
+                m += loc.bonus;
+            }
+        }
+        return m;
+    }
+
     function getGymMultiplier() {
         let m = 1.0;
         for (const loc of LOCATIONS) {
-            if (loc.bonus > 0 && state.ownedLocs.includes(loc.id)) {
+            if (loc.type === 'gym' && loc.bonus > 0 && state.ownedLocs.includes(loc.id)) {
                 m += loc.bonus;
             }
         }
@@ -3814,7 +3824,8 @@
             modeBadge.textContent = playerProfile.name ? `🏠 ${playerProfile.name} | Хата` : '🏠 Режим: Хата';
             const f = FOODS.find(x => x.id === state.foodId) || FOODS[0];
             const priceStr = f.cost === 0 ? 'Бесплатно' : `$${f.cost.toLocaleString('ru-RU')}`;
-            cta.textContent = `🍔 ${f.label} (${priceStr} | +${f.gain.toLocaleString('ru-RU')} кг)`;
+            const boostedGain = Math.round(f.gain * getFoodMultiplier());
+            cta.textContent = `🍔 ${f.label} (${priceStr} | +${boostedGain.toLocaleString('ru-RU')} кг)`;
         } else {
             modeBadge.textContent = playerProfile.name ? `🏋 ${playerProfile.name} | Зал` : '🏋 Режим: Качалка';
             cta.classList.add('gym');
@@ -3921,17 +3932,22 @@
         modalBody.innerHTML = '';
 
         if (tab === 'food') {
+            const foodMult = getFoodMultiplier();
+            const foodPct = Math.round((foodMult - 1) * 100);
             modalTitle.textContent = '🍔 Меню обжорства';
-            modalSubtitle.textContent = 'Чем дороже блюдо, тем выгоднее курс «доллар → килограммы жира»!';
+            modalSubtitle.textContent = foodPct > 0
+                ? `Чем дороже блюдо, тем выгоднее курс! Активный бонус хаты: +${foodPct}% к кг.`
+                : 'Чем дороже блюдо, тем выгоднее курс «доллар → килограммы жира»!';
             FOODS.forEach(f => {
+                const boostedGain = Math.round(f.gain * foodMult);
                 const card = document.createElement('div');
                 card.className = `list-card ${state.foodId === f.id && state.mode === 'food' ? 'active' : ''}`;
                 card.innerHTML = `
                     <div>
                         <div class="list-card-title">${f.name}</div>
-                        <div class="list-card-desc">${f.desc}</div>
+                        <div class="list-card-desc">${f.desc}${foodPct > 0 ? ` → <strong style="color:#FFD700;">+${boostedGain.toLocaleString('ru-RU')} кг</strong>` : ''}</div>
                     </div>
-                    <div class="list-card-badge">${f.cost === 0 ? 'Бесплатно' : '$' + f.cost}</div>
+                    <div class="list-card-badge">${f.cost === 0 ? 'Бесплатно' : '$' + f.cost.toLocaleString('ru-RU')}</div>
                 `;
                 card.onclick = () => {
                     state.mode = 'food';
@@ -3966,8 +3982,10 @@
                 modalBody.appendChild(card);
             });
         } else if (tab === 'bg') {
+            const foodPct = Math.round((getFoodMultiplier() - 1) * 100);
+            const gymPct = Math.round((getGymMultiplier() - 1) * 100);
             modalTitle.textContent = '🖼 Локации и фоны';
-            modalSubtitle.textContent = 'Покупай новые интерьеры для хаты и зала — элитные фоны дают бонус к доходу в зале!';
+            modalSubtitle.innerHTML = `Фоны <strong>Хаты</strong> усиливают поедание кг, а фоны <strong>Зала</strong> — доход $. <br><span style="color:#fde047;font-weight:800;">🍔 Бонус к еде: +${foodPct}% | 💪 Бонус к доходу в зале: +${gymPct}%</span>`;
             LOCATIONS.forEach(loc => {
                 const owned = state.ownedLocs.includes(loc.id);
                 const selected = state.homeLoc === loc.id || state.gymLoc === loc.id;
@@ -4617,7 +4635,7 @@
                 rot: (Math.random() - 0.5) * 2,
                 scale: 1.15,
                 sprite: f.sprite,
-                gain: f.gain
+                gain: Math.round(f.gain * getFoodMultiplier())
             });
             refreshUI();
         } else {
@@ -4863,6 +4881,15 @@
     syncMusicPlayback();
     refreshUI();
     initNicknamePrompt();
+    try {
+        const UPD_KEY = 'verity_update_bg_bonuses_v1';
+        if (!localStorage.getItem(UPD_KEY)) {
+            localStorage.setItem(UPD_KEY, '1');
+            setTimeout(() => {
+                showToast('🆕 Обновление! Добавлены новые фоны: Хата теперь усиливает еду (+кг), а Зал — доход ($)!', 5500);
+            }, 600);
+        }
+    } catch (e) {}
     tick();
 </script>
 </body>
