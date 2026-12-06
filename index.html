@@ -1218,8 +1218,7 @@
         { id: 'shoulder_stone', name: 'Патч Stone Island', slot: 'shoulder', rarity: 'epic' },
         { id: 'back_cape', name: 'Плащ Супер-Верити', slot: 'back', rarity: 'rare' },
         { id: 'back_wings', name: 'Крылья Ангела', slot: 'back', rarity: 'epic' },
-        { id: 'back_tails', name: 'Лисьи хвосты из призрачного пламени', slot: 'back', rarity: 'legendary' },
-        { id: 'back_tentacles', name: 'Щупальца из тёмного дыма и звёзд', slot: 'back', rarity: 'legendary' }
+        { id: 'back_tails', name: 'Лисьи хвосты из призрачного пламени', slot: 'back', rarity: 'legendary' }
     ];
 
     const AURAS = [
@@ -1282,8 +1281,12 @@
     const LOCATIONS = [
         { id: 'home_default', type: 'home', name: 'Хата Верити (Базовая)', price: 0, bonus: 0, desc: 'Родной продавленный диван и старые обои' },
         { id: 'home_penthouse', type: 'home', name: 'Пентхаус VeriryCity', price: 1500, bonus: 0.35, desc: 'Панорамные окна на ночной город (+35% к доходу в зале)' },
+        { id: 'home_beach', type: 'home', name: 'Пляж', price: 500000, bonus: 1.5, desc: 'Тёплое море, золотой песок и пальмы (+150% к доходу в зале)' },
+        { id: 'home_olympus', type: 'home', name: 'Олимп', price: 2500000, bonus: 3.0, desc: 'Античные мраморные колонны и облака богов (+300% к доходу в зале)' },
         { id: 'gym_default', type: 'gym', name: 'Подвальная качалка', price: 0, bonus: 0, desc: 'Ржавые блины и суровая атмосфера' },
-        { id: 'gym_gold', type: 'gym', name: 'Элитный клуб GOLD', price: 3000, bonus: 0.75, desc: 'VIP-тренажёры для чемпионов (+75% к доходу в зале)' }
+        { id: 'gym_gold', type: 'gym', name: 'Элитный клуб GOLD', price: 3000, bonus: 0.75, desc: 'VIP-тренажёры для чемпионов (+75% к доходу в зале)' },
+        { id: 'gym_waterfall', type: 'gym', name: 'Элитный зал 5 звёзд с водопадом', price: 1000000, bonus: 2.2, desc: 'Панорамный зал с живым водопадом и мрамором (+220% к доходу в зале)' },
+        { id: 'gym_heaven', type: 'gym', name: 'Райская качалка', price: 20000000, bonus: 5.0, desc: 'Пушистые облака, сияющее солнце и золотые штанги (+500% к доходу в зале)' }
     ];
 
     const RANKS = [
@@ -1347,6 +1350,8 @@
             if (!Array.isArray(state.ownedAuras)) state.ownedAuras = [];
             if (!state.equippedSkin) state.equippedSkin = 'classic';
             state.equippedAccessories = { hat: null, glasses: null, chain: null, shoulder: null, back: null, ...(parsed.equippedAccessories || {}) };
+            if (state.equippedAccessories.back === 'back_tentacles') state.equippedAccessories.back = null;
+            state.ownedAccessories = state.ownedAccessories.filter(id => id !== 'back_tentacles');
             if (typeof state.equippedAura === 'undefined' || state.equippedAura === 'aura_mirror') state.equippedAura = null;
             state.ownedAuras = state.ownedAuras.filter(id => id !== 'aura_mirror');
         }
@@ -1833,100 +1838,421 @@
         }
     }
 
-    function renderBackground() {
-        const w = canvas.w;
-        const h = canvas.h;
 
-        if (state.mode === 'food') {
-            if (state.homeLoc === 'home_penthouse') {
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
+    const bgCacheCanvas = document.createElement('canvas');
+    const bgCacheCtx = bgCacheCanvas.getContext('2d');
+    let bgCacheKey = '';
+
+    function drawStaticBackground(bctx, w, h, mode, homeLoc, gymLoc) {
+        if (mode === 'food') {
+            if (homeLoc === 'home_penthouse') {
+                const grad = bctx.createLinearGradient(0, 0, 0, h);
                 grad.addColorStop(0, '#090d16');
                 grad.addColorStop(1, '#1e3a5f');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
+                bctx.fillStyle = grad;
+                bctx.fillRect(0, 0, w, h);
 
                 const cols = [0.06, 0.2, 0.35, 0.56, 0.72, 0.86];
                 cols.forEach((px, i) => {
                     const bw = w * 0.11;
                     const bh = h * (0.28 + (i % 3) * 0.09);
-                    ctx.fillStyle = '#05070c';
-                    ctx.fillRect(w * px, h * 0.68 - bh, bw, bh);
-                    ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+                    bctx.fillStyle = '#05070c';
+                    bctx.fillRect(w * px, h * 0.68 - bh, bw, bh);
+                    bctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
                     for (let wy = h * 0.68 - bh + 10; wy < h * 0.64; wy += 16) {
-                        ctx.fillRect(w * px + 6, wy, 5, 7);
-                        ctx.fillRect(w * px + bw - 11, wy, 5, 7);
+                        bctx.fillRect(w * px + 6, wy, 5, 7);
+                        bctx.fillRect(w * px + bw - 11, wy, 5, 7);
                     }
                 });
 
-                ctx.strokeStyle = '#334155';
-                ctx.lineWidth = 6;
-                ctx.strokeRect(12, 12, w - 24, h * 0.68);
+                bctx.strokeStyle = '#334155';
+                bctx.lineWidth = 6;
+                bctx.strokeRect(12, 12, w - 24, h * 0.68);
 
-                ctx.fillStyle = '#451a03';
-                ctx.beginPath();
-                ctx.roundRect(w * 0.07, h * 0.63, w * 0.86, h * 0.24, 22);
-                ctx.fill();
+                bctx.fillStyle = '#451a03';
+                bctx.beginPath();
+                bctx.roundRect(w * 0.07, h * 0.63, w * 0.86, h * 0.24, 22);
+                bctx.fill();
+            } else if (homeLoc === 'home_beach') {
+                // Tropical sky
+                const sky = bctx.createLinearGradient(0, 0, 0, h * 0.56);
+                sky.addColorStop(0, '#0284c7');
+                sky.addColorStop(0.65, '#38bdf8');
+                sky.addColorStop(1, '#bae6fd');
+                bctx.fillStyle = sky;
+                bctx.fillRect(0, 0, w, h * 0.56);
+
+                // Sun
+                bctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+                bctx.beginPath();
+                bctx.arc(w * 0.78, h * 0.18, 42, 0, Math.PI * 2);
+                bctx.fill();
+                bctx.fillStyle = '#fde047';
+                bctx.beginPath();
+                bctx.arc(w * 0.78, h * 0.18, 25, 0, Math.PI * 2);
+                bctx.fill();
+
+                // Warm ocean
+                const sea = bctx.createLinearGradient(0, h * 0.44, 0, h * 0.64);
+                sea.addColorStop(0, '#0369a1');
+                sea.addColorStop(1, '#06b6d4');
+                bctx.fillStyle = sea;
+                bctx.fillRect(0, h * 0.44, w, h * 0.2);
+
+                // Golden sand beach
+                const sand = bctx.createLinearGradient(0, h * 0.61, 0, h);
+                sand.addColorStop(0, '#fde68a');
+                sand.addColorStop(0.45, '#f59e0b');
+                sand.addColorStop(1, '#d97706');
+                bctx.fillStyle = sand;
+                bctx.beginPath();
+                bctx.moveTo(0, h * 0.63);
+                bctx.quadraticCurveTo(w * 0.5, h * 0.58, w, h * 0.64);
+                bctx.lineTo(w, h);
+                bctx.lineTo(0, h);
+                bctx.closePath();
+                bctx.fill();
+
+                // Sun lounger & striped umbrella on left-back
+                bctx.strokeStyle = '#78350f';
+                bctx.lineWidth = 4;
+                bctx.beginPath();
+                bctx.moveTo(w * 0.22, h * 0.64);
+                bctx.lineTo(w * 0.22, h * 0.4);
+                bctx.stroke();
+
+                bctx.fillStyle = '#ef4444';
+                bctx.beginPath();
+                bctx.arc(w * 0.22, h * 0.41, 38, Math.PI, 0);
+                bctx.fill();
+                bctx.fillStyle = '#ffffff';
+                bctx.beginPath();
+                bctx.moveTo(w * 0.22, h * 0.41 - 38);
+                bctx.lineTo(w * 0.22 - 14, h * 0.41);
+                bctx.lineTo(w * 0.22 + 14, h * 0.41);
+                bctx.closePath();
+                bctx.fill();
+
+                bctx.fillStyle = '#f8fafc';
+                bctx.beginPath();
+                bctx.roundRect(w * 0.13, h * 0.61, 56, 10, 4);
+                bctx.fill();
+
+                // Palm trees on left & right
+                const drawPalm = (px, dir) => {
+                    bctx.strokeStyle = '#78350f';
+                    bctx.lineWidth = 11;
+                    bctx.lineCap = 'round';
+                    bctx.beginPath();
+                    bctx.moveTo(px, h * 0.72);
+                    bctx.quadraticCurveTo(px + dir * 22, h * 0.45, px + dir * 36, h * 0.22);
+                    bctx.stroke();
+
+                    const tx = px + dir * 36;
+                    const ty = h * 0.22;
+                    bctx.fillStyle = '#15803d';
+                    [-2.6, -1.9, -1.1, -0.4, 0.3].forEach(ang => {
+                        bctx.save();
+                        bctx.translate(tx, ty);
+                        bctx.rotate(ang);
+                        bctx.beginPath();
+                        bctx.ellipse(22, 0, 26, 7, 0, 0, Math.PI * 2);
+                        bctx.fill();
+                        bctx.restore();
+                    });
+                };
+                drawPalm(w * 0.04, 1);
+                drawPalm(w * 0.96, -1);
+
+                // Foreground beach mat
+                bctx.fillStyle = '#e11d48';
+                bctx.beginPath();
+                bctx.roundRect(w * 0.12, h * 0.69, w * 0.76, h * 0.18, 16);
+                bctx.fill();
+                bctx.fillStyle = '#fef08a';
+                bctx.fillRect(w * 0.16, h * 0.72, w * 0.68, 5);
+            } else if (homeLoc === 'home_olympus') {
+                // Majestic sky of the gods
+                const sky = bctx.createLinearGradient(0, 0, 0, h * 0.75);
+                sky.addColorStop(0, '#1e1b4b');
+                sky.addColorStop(0.5, '#4338ca');
+                sky.addColorStop(1, '#fbbf24');
+                bctx.fillStyle = sky;
+                bctx.fillRect(0, 0, w, h);
+
+                // Radiant golden sun glow
+                bctx.fillStyle = 'rgba(253, 224, 71, 0.24)';
+                bctx.beginPath();
+                bctx.arc(w * 0.5, h * 0.34, 85, 0, Math.PI * 2);
+                bctx.fill();
+
+                // Distant temple pediment
+                bctx.fillStyle = 'rgba(241, 245, 249, 0.3)';
+                bctx.beginPath();
+                bctx.moveTo(w * 0.25, h * 0.32);
+                bctx.lineTo(w * 0.5, h * 0.2);
+                bctx.lineTo(w * 0.75, h * 0.32);
+                bctx.closePath();
+                bctx.fill();
+                bctx.fillRect(w * 0.28, h * 0.32, w * 0.44, 12);
+
+                // Ancient marble columns on sides
+                [w * 0.09, w * 0.21, w * 0.79, w * 0.91].forEach(cx => {
+                    const colW = 24;
+                    const cg = bctx.createLinearGradient(cx - colW / 2, 0, cx + colW / 2, 0);
+                    cg.addColorStop(0, '#cbd5e1');
+                    cg.addColorStop(0.45, '#ffffff');
+                    cg.addColorStop(1, '#94a3b8');
+                    bctx.fillStyle = cg;
+                    bctx.fillRect(cx - colW / 2, h * 0.14, colW, h * 0.6);
+
+                    // Golden capital & base
+                    bctx.fillStyle = '#eab308';
+                    bctx.beginPath();
+                    bctx.roundRect(cx - colW * 0.72, h * 0.12, colW * 1.44, 12, 4);
+                    bctx.roundRect(cx - colW * 0.72, h * 0.73, colW * 1.44, 12, 4);
+                    bctx.fill();
+                });
+
+                // Clouds at the base
+                bctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                [0.08, 0.22, 0.38, 0.55, 0.72, 0.88].forEach((px, i) => {
+                    bctx.beginPath();
+                    bctx.arc(w * px, h * 0.76 + (i % 2) * 8, 34, 0, Math.PI * 2);
+                    bctx.fill();
+                });
+
+                // Marble floor with gold border
+                bctx.fillStyle = '#e2e8f0';
+                bctx.fillRect(0, h * 0.76, w, h * 0.24);
+                bctx.fillStyle = '#eab308';
+                bctx.fillRect(0, h * 0.76, w, 5);
             } else {
-                ctx.fillStyle = '#29211a';
-                ctx.fillRect(0, 0, w, h);
+                bctx.fillStyle = '#29211a';
+                bctx.fillRect(0, 0, w, h);
 
-                ctx.fillStyle = 'rgba(255,255,255,0.025)';
-                for (let x = 0; x < w; x += 34) ctx.fillRect(x, 0, 14, h * 0.72);
+                bctx.fillStyle = 'rgba(255,255,255,0.025)';
+                for (let x = 0; x < w; x += 34) bctx.fillRect(x, 0, 14, h * 0.72);
 
-                ctx.fillStyle = '#1c1917';
-                ctx.fillRect(w * 0.1, h * 0.14, 70, 52);
-                ctx.strokeStyle = '#92400e';
-                ctx.lineWidth = 4;
-                ctx.strokeRect(w * 0.1, h * 0.14, 70, 52);
-                ctx.font = '24px sans-serif';
-                ctx.fillText('🍔', w * 0.1 + 20, h * 0.14 + 34);
+                bctx.fillStyle = '#1c1917';
+                bctx.fillRect(w * 0.1, h * 0.14, 70, 52);
+                bctx.strokeStyle = '#92400e';
+                bctx.lineWidth = 4;
+                bctx.strokeRect(w * 0.1, h * 0.14, 70, 52);
+                bctx.font = '24px sans-serif';
+                bctx.fillText('🍔', w * 0.1 + 20, h * 0.14 + 34);
 
-                ctx.fillStyle = '#191410';
-                ctx.fillRect(0, h * 0.72, w, h * 0.28);
+                bctx.fillStyle = '#191410';
+                bctx.fillRect(0, h * 0.72, w, h * 0.28);
 
-                ctx.fillStyle = '#7c2d12';
-                ctx.beginPath();
-                ctx.roundRect(w * 0.07, h * 0.62, w * 0.86, h * 0.24, 20);
-                ctx.fill();
+                bctx.fillStyle = '#7c2d12';
+                bctx.beginPath();
+                bctx.roundRect(w * 0.07, h * 0.62, w * 0.86, h * 0.24, 20);
+                bctx.fill();
             }
         } else {
-            const gold = state.gymLoc === 'gym_gold';
-            ctx.fillStyle = gold ? '#18181b' : '#1e2328';
-            ctx.fillRect(0, 0, w, h);
+            if (gymLoc === 'gym_waterfall') {
+                // Luxury 5-star dark marble gym with panoramic waterfall window
+                bctx.fillStyle = '#0f172a';
+                bctx.fillRect(0, 0, w, h);
 
-            if (gold) {
-                ctx.fillStyle = 'rgba(250, 204, 21, 0.06)';
-                ctx.fillRect(18, 18, w - 36, h * 0.68);
-                ctx.strokeStyle = '#eab308';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(18, 18, w - 36, h * 0.68);
+                // Panoramic glass window frame
+                const wx = w * 0.08;
+                const wy = 16;
+                const ww = w * 0.84;
+                const wh = h * 0.66;
+
+                const cliffGrad = bctx.createLinearGradient(0, wy, 0, wy + wh);
+                cliffGrad.addColorStop(0, '#064e3b');
+                cliffGrad.addColorStop(0.55, '#0f172a');
+                cliffGrad.addColorStop(1, '#083344');
+                bctx.fillStyle = cliffGrad;
+                bctx.fillRect(wx, wy, ww, wh);
+
+                // Static waterfall glow backdrop
+                const wfGrad = bctx.createLinearGradient(w * 0.36, wy, w * 0.64, wy + wh);
+                wfGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+                wfGrad.addColorStop(0.6, 'rgba(34, 211, 238, 0.55)');
+                wfGrad.addColorStop(1, 'rgba(165, 243, 252, 0.75)');
+                bctx.fillStyle = wfGrad;
+                bctx.fillRect(w * 0.38, wy + 12, w * 0.24, wh - 24);
+
+                // Pool at bottom of waterfall
+                bctx.fillStyle = '#06b6d4';
+                bctx.fillRect(wx, wy + wh - 28, ww, 28);
+
+                // Glass & warm gold LED frame
+                bctx.strokeStyle = '#fbbf24';
+                bctx.lineWidth = 3;
+                bctx.strokeRect(wx, wy, ww, wh);
+
+                // Luxury dark marble floor
+                const fl = bctx.createLinearGradient(0, h * 0.72, 0, h);
+                fl.addColorStop(0, '#1e293b');
+                fl.addColorStop(1, '#09090b');
+                bctx.fillStyle = fl;
+                bctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+                // Chrome & gold gym racks on left & right
+                [w * 0.14, w * 0.86].forEach(rxPos => {
+                    bctx.fillStyle = '#334155';
+                    bctx.fillRect(rxPos - 4, h * 0.28, 8, h * 0.44);
+                    bctx.fillStyle = '#fbbf24';
+                    bctx.fillRect(rxPos - 14, h * 0.42, 28, 6);
+                });
+            } else if (gymLoc === 'gym_heaven') {
+                // Heavenly gym in the clouds
+                const sky = bctx.createLinearGradient(0, 0, 0, h);
+                sky.addColorStop(0, '#0284c7');
+                sky.addColorStop(0.55, '#7dd3fc');
+                sky.addColorStop(1, '#fef9c3');
+                bctx.fillStyle = sky;
+                bctx.fillRect(0, 0, w, h);
+
+                // Radiant sun & light rays
+                bctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+                bctx.beginPath();
+                bctx.moveTo(w * 0.5, 0);
+                bctx.lineTo(w * 0.15, h * 0.75);
+                bctx.lineTo(w * 0.85, h * 0.75);
+                bctx.closePath();
+                bctx.fill();
+
+                bctx.fillStyle = '#fef08a';
+                bctx.beginPath();
+                bctx.arc(w * 0.5, h * 0.15, 32, 0, Math.PI * 2);
+                bctx.fill();
+
+                // Golden barbells & dumbbells on cloud pedestals
+                bctx.strokeStyle = '#facc15';
+                bctx.lineWidth = 6;
+                bctx.beginPath();
+                bctx.moveTo(w * 0.14, h * 0.28);
+                bctx.lineTo(w * 0.86, h * 0.28);
+                bctx.stroke();
+                bctx.fillStyle = '#eab308';
+                bctx.fillRect(w * 0.16, h * 0.2, 11, 48);
+                bctx.fillRect(w * 0.2, h * 0.22, 9, 38);
+                bctx.fillRect(w * 0.84 - 11, h * 0.2, 11, 48);
+                bctx.fillRect(w * 0.8 - 9, h * 0.22, 9, 38);
+
+                // Fluffy cloud floor
+                bctx.fillStyle = '#ffffff';
+                [0.05, 0.18, 0.34, 0.5, 0.66, 0.82, 0.95].forEach((px, i) => {
+                    bctx.beginPath();
+                    bctx.arc(w * px, h * 0.76 + (i % 2) * 10, 42, 0, Math.PI * 2);
+                    bctx.fill();
+                });
+                bctx.fillRect(0, h * 0.78, w, h * 0.22);
             } else {
-                ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-                ctx.lineWidth = 2;
-                for (let y = 24; y < h * 0.7; y += 26) {
-                    ctx.beginPath();
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(w, y);
-                    ctx.stroke();
+                const gold = gymLoc === 'gym_gold';
+                bctx.fillStyle = gold ? '#18181b' : '#1e2328';
+                bctx.fillRect(0, 0, w, h);
+
+                if (gold) {
+                    bctx.fillStyle = 'rgba(250, 204, 21, 0.06)';
+                    bctx.fillRect(18, 18, w - 36, h * 0.68);
+                    bctx.strokeStyle = '#eab308';
+                    bctx.lineWidth = 3;
+                    bctx.strokeRect(18, 18, w - 36, h * 0.68);
+                } else {
+                    bctx.strokeStyle = 'rgba(255,255,255,0.04)';
+                    bctx.lineWidth = 2;
+                    for (let y = 24; y < h * 0.7; y += 26) {
+                        bctx.beginPath();
+                        bctx.moveTo(0, y);
+                        bctx.lineTo(w, y);
+                        bctx.stroke();
+                    }
+                }
+
+                bctx.fillStyle = '#111315';
+                bctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+                bctx.strokeStyle = gold ? '#facc15' : '#64748b';
+                bctx.lineWidth = 6;
+                bctx.beginPath();
+                bctx.moveTo(w * 0.14, h * 0.22);
+                bctx.lineTo(w * 0.86, h * 0.22);
+                bctx.stroke();
+
+                bctx.fillStyle = gold ? '#ca8a04' : '#334155';
+                bctx.fillRect(w * 0.17, h * 0.13, 12, 54);
+                bctx.fillRect(w * 0.21, h * 0.15, 10, 44);
+                bctx.fillRect(w * 0.83 - 12, h * 0.13, 12, 54);
+                bctx.fillRect(w * 0.79 - 10, h * 0.15, 10, 44);
+            }
+        }
+    }
+
+    function renderBackgroundDynamic(targetCtx, w, h, mode, homeLoc, gymLoc, t) {
+        if (mode === 'food') {
+            if (homeLoc === 'home_beach') {
+                // Lightweight animated sea wave glints
+                targetCtx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                for (let i = 0; i < 4; i++) {
+                    const wx = ((w * 0.22 * i + t * 18) % (w + 60)) - 30;
+                    const wy = h * (0.48 + (i % 3) * 0.045);
+                    targetCtx.fillRect(wx, wy, 26, 2.5);
+                }
+            } else if (homeLoc === 'home_olympus') {
+                // 3 slow drifting translucent clouds
+                targetCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                for (let i = 0; i < 3; i++) {
+                    const cx = ((w * 0.35 * i + t * 10) % (w + 80)) - 40;
+                    const cy = h * (0.14 + i * 0.08);
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(cx, cy, 34, 12, 0, 0, Math.PI * 2);
+                    targetCtx.fill();
                 }
             }
-
-            ctx.fillStyle = '#111315';
-            ctx.fillRect(0, h * 0.72, w, h * 0.28);
-
-            ctx.strokeStyle = gold ? '#facc15' : '#64748b';
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.moveTo(w * 0.14, h * 0.22);
-            ctx.lineTo(w * 0.86, h * 0.22);
-            ctx.stroke();
-
-            ctx.fillStyle = gold ? '#ca8a04' : '#334155';
-            ctx.fillRect(w * 0.17, h * 0.13, 12, 54);
-            ctx.fillRect(w * 0.21, h * 0.15, 10, 44);
-            ctx.fillRect(w * 0.83 - 12, h * 0.13, 12, 54);
-            ctx.fillRect(w * 0.79 - 10, h * 0.15, 10, 44);
+        } else {
+            if (gymLoc === 'gym_waterfall') {
+                // Fast falling waterfall streaks (lightweight fillRects)
+                targetCtx.fillStyle = 'rgba(224, 242, 254, 0.65)';
+                const wy = 28;
+                const wh = h * 0.66 - 40;
+                for (let i = 0; i < 6; i++) {
+                    const sx = w * (0.4 + i * 0.038);
+                    const sy = wy + ((t * 95 + i * 47) % (wh - 24));
+                    targetCtx.fillRect(sx, sy, 3, 22);
+                }
+            } else if (gymLoc === 'gym_heaven') {
+                // Gentle drifting clouds + twinkling star glints
+                targetCtx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                for (let i = 0; i < 3; i++) {
+                    const cx = ((w * 0.38 * i + t * 12) % (w + 80)) - 40;
+                    const cy = h * (0.18 + i * 0.11);
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(cx, cy, 32, 11, 0, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+                targetCtx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+                for (let i = 0; i < 4; i++) {
+                    const pulse = 1.5 + Math.abs(Math.sin(t * 2.5 + i)) * 2.5;
+                    targetCtx.beginPath();
+                    targetCtx.arc(w * (0.2 + i * 0.2), h * (0.12 + (i % 2) * 0.16), pulse, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+            }
         }
+    }
+
+    function renderBackground() {
+        const w = canvas.w;
+        const h = canvas.h;
+        if (!w || !h) return;
+        const dpr = window.devicePixelRatio || 1;
+        const key = `${state.mode}|${state.homeLoc}|${state.gymLoc}|${Math.round(w)}x${Math.round(h)}|${dpr}`;
+        if (bgCacheKey !== key) {
+            bgCacheCanvas.width = Math.round(w * dpr);
+            bgCacheCanvas.height = Math.round(h * dpr);
+            bgCacheCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawStaticBackground(bgCacheCtx, w, h, state.mode, state.homeLoc, state.gymLoc);
+            bgCacheKey = key;
+        }
+        ctx.drawImage(bgCacheCanvas, 0, 0, w, h);
+        renderBackgroundDynamic(ctx, w, h, state.mode, state.homeLoc, state.gymLoc, cosAnimTime);
     }
 
     function renderFlyingSprite(it) {
@@ -2107,7 +2433,10 @@
                 { baseAng: -0.59, len: 1.48, w: 0.34, phase: 4.5 }
             ];
             const scaleRef = Math.max(rx, ry);
-            tailDefs.forEach((td, idx) => {
+            targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            targetCtx.lineWidth = 1.6;
+            for (let idx = 0; idx < tailDefs.length; idx++) {
+                const td = tailDefs[idx];
                 const sway = Math.sin(t * 1.7 + td.phase) * 0.16;
                 const ang = td.baseAng + sway;
                 const bx = cx + Math.cos(td.baseAng) * rx * 0.45;
@@ -2126,12 +2455,7 @@
                 grad.addColorStop(0.82, '#a855f7');
                 grad.addColorStop(1, '#e879f9');
 
-                targetCtx.save();
-                targetCtx.shadowColor = idx % 2 === 0 ? 'rgba(56, 189, 248, 0.7)' : 'rgba(168, 85, 247, 0.7)';
-                targetCtx.shadowBlur = 12;
                 targetCtx.fillStyle = grad;
-                targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-                targetCtx.lineWidth = 1.6;
                 targetCtx.beginPath();
                 targetCtx.moveTo(bx, by);
                 targetCtx.quadraticCurveTo(c1x + nx * width, c1y + ny * width, tipX, tipY);
@@ -2139,73 +2463,10 @@
                 targetCtx.closePath();
                 targetCtx.fill();
                 targetCtx.stroke();
-                targetCtx.restore();
-            });
-        } else if (backId === 'back_tentacles') {
-            const tentDefs = [
-                { side: -1, yOff: -0.22, len: 1.55, curve: -0.65, phase: 0.0 },
-                { side: -1, yOff: 0.12, len: 1.62, curve: 0.45, phase: 1.1 },
-                { side: -1, yOff: 0.44, len: 1.48, curve: 0.85, phase: 2.2 },
-                { side: 1, yOff: -0.22, len: 1.55, curve: -0.65, phase: 0.6 },
-                { side: 1, yOff: 0.12, len: 1.62, curve: 0.45, phase: 1.7 },
-                { side: 1, yOff: 0.44, len: 1.48, curve: 0.85, phase: 2.8 }
-            ];
-            const sc = Math.max(0.5, Math.min(1.2, Math.max(rx, ry) / 90));
-            tentDefs.forEach((td, idx) => {
-                const bx = cx + td.side * rx * 0.45;
-                const by = cy + td.yOff * ry;
-                const wave1 = Math.sin(t * 2.1 + td.phase) * 18 * sc;
-                const wave2 = Math.cos(t * 1.7 + td.phase) * 15 * sc;
-                const tipX = cx + td.side * (rx * td.len + 26 * sc) + wave2 * 0.6;
-                const tipY = by + td.curve * ry * 0.7 + wave1;
-                const cp1x = bx + td.side * rx * 0.55;
-                const cp1y = by - 22 * sc + wave1 * 0.5;
-                const cp2x = tipX - td.side * rx * 0.25;
-                const cp2y = tipY + 24 * sc - wave2 * 0.5;
-                const baseW = 14 * sc;
-
-                targetCtx.save();
-                targetCtx.beginPath();
-                targetCtx.moveTo(bx, by - baseW);
-                targetCtx.bezierCurveTo(cp1x, cp1y - baseW * 0.65, cp2x, cp2y - baseW * 0.35, tipX, tipY);
-                targetCtx.bezierCurveTo(cp2x, cp2y + baseW * 0.35, cp1x, cp1y + baseW * 0.65, bx, by + baseW);
-                targetCtx.closePath();
-
-                const tg = targetCtx.createLinearGradient(bx, by, tipX, tipY);
-                tg.addColorStop(0, '#1e1b4b');
-                tg.addColorStop(0.5, '#581c87');
-                tg.addColorStop(1, '#3b0764');
-
-                targetCtx.shadowColor = 'rgba(139, 92, 246, 0.7)';
-                targetCtx.shadowBlur = 12;
-                targetCtx.fillStyle = tg;
-                targetCtx.fill();
-
-                // Clip stars and cyan cosmic dots inside each tentacle
-                targetCtx.save();
-                targetCtx.clip();
-                targetCtx.shadowBlur = 0;
-                for (let k = 1; k <= 5; k++) {
-                    const frac = k / 5.5;
-                    const sx = bx + (tipX - bx) * frac + Math.sin(idx * 3 + k) * 4 * sc;
-                    const sy = by + (tipY - by) * frac + Math.cos(idx * 2 + k + t) * 4 * sc;
-                    const tw = 0.5 + 0.5 * Math.sin(t * 3 + k + idx);
-                    targetCtx.fillStyle = k % 2 === 0 ? `rgba(255, 255, 255, ${tw})` : `rgba(56, 189, 248, ${tw})`;
-                    targetCtx.beginPath();
-                    targetCtx.arc(sx, sy, (k % 2 === 0 ? 1.8 : 2.3) * sc, 0, Math.PI * 2);
-                    targetCtx.fill();
-                }
-                targetCtx.restore();
-
-                targetCtx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
-                targetCtx.lineWidth = 1.4;
-                targetCtx.stroke();
-                targetCtx.restore();
-            });
+            }
         }
         targetCtx.restore();
     }
-
     function renderAura(targetCtx, auraId, cx, cy, rx, ry, t) {
         if (auraId === 'aura_cosmos') {
             targetCtx.save();
@@ -2649,51 +2910,39 @@
                 targetCtx.restore();
             }
         } else if (hatId === 'hat_horns') {
-            const lavaPulse = 0.65 + 0.35 * Math.sin(t * 3.0);
+            const lavaPulse = 0.72 + 0.28 * Math.sin(t * 2.8);
             [-1, 1].forEach(dir => {
                 targetCtx.save();
                 targetCtx.translate(dir * 32, 6);
                 targetCtx.scale(dir, 1);
 
-                // Curved black demonic horn
                 targetCtx.beginPath();
                 targetCtx.moveTo(-10, 8);
                 targetCtx.bezierCurveTo(-4, -14, 18, -32, 26, -46);
                 targetCtx.bezierCurveTo(28, -24, 14, -4, 10, 10);
                 targetCtx.closePath();
 
-                const hg = targetCtx.createLinearGradient(0, 10, 24, -44);
-                hg.addColorStop(0, '#09090b');
-                hg.addColorStop(0.65, '#18181b');
-                hg.addColorStop(1, '#27272a');
-                targetCtx.fillStyle = hg;
+                targetCtx.fillStyle = '#18181b';
                 targetCtx.fill();
                 targetCtx.strokeStyle = '#000000';
                 targetCtx.lineWidth = 2;
                 targetCtx.stroke();
 
-                // Glowing orange-yellow lava cracks inside the horn
-                targetCtx.save();
-                targetCtx.clip();
-                targetCtx.shadowColor = '#f97316';
-                targetCtx.shadowBlur = 8;
+                // Lightweight orange-yellow lava cracks (no clip/shadowBlur)
                 targetCtx.strokeStyle = `rgba(249, 115, 22, ${lavaPulse})`;
-                targetCtx.lineWidth = 3.2;
+                targetCtx.lineWidth = 2.6;
                 targetCtx.beginPath();
-                targetCtx.moveTo(-2, 6);
-                targetCtx.lineTo(6, -8);
-                targetCtx.lineTo(14, -18);
-                targetCtx.lineTo(22, -36);
-                targetCtx.moveTo(6, -8);
-                targetCtx.lineTo(12, -4);
-                targetCtx.moveTo(14, -18);
-                targetCtx.lineTo(8, -24);
+                targetCtx.moveTo(0, 5);
+                targetCtx.lineTo(7, -9);
+                targetCtx.lineTo(15, -20);
+                targetCtx.lineTo(21, -34);
+                targetCtx.moveTo(7, -9);
+                targetCtx.lineTo(12, -5);
                 targetCtx.stroke();
 
                 targetCtx.strokeStyle = `rgba(253, 224, 71, ${lavaPulse})`;
-                targetCtx.lineWidth = 1.4;
+                targetCtx.lineWidth = 1.2;
                 targetCtx.stroke();
-                targetCtx.restore();
                 targetCtx.restore();
             });
         }
@@ -3421,6 +3670,25 @@
             targetCtx.restore();
         }
 
+        if (skinId === 'cosmos') {
+            // Lightweight floating cosmic stars & mini nebula motes around Verity (0 shadowBlur)
+            for (let i = 0; i < 6; i++) {
+                const pa = t * 0.65 + i * (Math.PI / 3);
+                const px = cx + Math.cos(pa) * rx * 1.18;
+                const py = cy + Math.sin(pa * 1.15) * ry * 0.96;
+                const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.4 + i));
+                targetCtx.fillStyle = i % 3 === 0
+                    ? `rgba(255, 255, 255, ${tw})`
+                    : i % 3 === 1
+                        ? `rgba(56, 189, 248, ${tw * 0.85})`
+                        : `rgba(192, 132, 252, ${tw * 0.85})`;
+                const rDot = (i % 2 === 0 ? 3.2 : 2.2) * sc;
+                targetCtx.beginPath();
+                targetCtx.arc(px, py, rDot, 0, Math.PI * 2);
+                targetCtx.fill();
+            }
+        }
+
         renderHat(targetCtx, eqAcc.hat, cx, cy - ry, rx, t);
         targetCtx.restore();
     }
@@ -3468,8 +3736,11 @@
 
     function getGymMultiplier() {
         let m = 1.0;
-        if (state.ownedLocs.includes('home_penthouse')) m += 0.35;
-        if (state.ownedLocs.includes('gym_gold')) m += 0.75;
+        for (const loc of LOCATIONS) {
+            if (loc.bonus > 0 && state.ownedLocs.includes(loc.id)) {
+                m += loc.bonus;
+            }
+        }
         return m;
     }
 
@@ -3707,12 +3978,12 @@
                         <div class="list-card-title">${loc.name}</div>
                         <div class="list-card-desc">${loc.desc}</div>
                     </div>
-                    <div class="list-card-badge">${owned ? (selected ? 'Активно' : 'Выбрать') : '$' + loc.price}</div>
+                    <div class="list-card-badge">${owned ? (selected ? 'Активно' : 'Выбрать') : '$' + loc.price.toLocaleString('ru-RU')}</div>
                 `;
                 card.onclick = () => {
                     if (!owned) {
                         if (state.money < loc.price) {
-                            showToast(`Не хватает денег! Нужно $${loc.price}`);
+                            showToast(`Не хватает денег! Нужно $${loc.price.toLocaleString('ru-RU')}`);
                             return;
                         }
                         state.money -= loc.price;
